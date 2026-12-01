@@ -13,17 +13,17 @@ const BF_DIR = path.join(__dirname, 'BF005 WORLD');
 
 // Đọc BF005XX.lta: trả về { "mã hình viết thường": [WeaponIndex, ...] } từ BigIconName và StandardName
 // Tên trong BF005 (WeaponName): file CN viết bằng GBK, các file khác là chữ thường => thử UTF-8 trước, lỗi thì GBK
-const decName = s => {
+const decName = (s, gbk) => {
   const buf = Buffer.from(s, 'latin1');
   try { return new TextDecoder('utf-8', { fatal: true }).decode(buf).trim() } catch (e) {}
-  try { return new TextDecoder('gbk').decode(buf).trim() } catch (e) { return '' }
+  try { return new TextDecoder(gbk ? 'gbk' : 'windows-1252').decode(buf).trim() } catch (e) { return '' }   // CN: GBK; khu vực khác (vd Brazil "Jéssica"): Windows-1252
 };
-function buildIcons(file, names) {
+function buildIcons(file, names, gbk) {
   const t = fs.readFileSync(file, 'latin1'), m = {};
   for (const b of t.split(/\n\s*\(Weapon\b/)) {
     const i = b.match(/\(WeaponIndex\s+(\d+)/);
     if (!i || i[1] === '0') continue;
-    if (names && !names[i[1]]) { const wn = b.match(/\(WeaponName\s+"([^"]*)"/); const v = wn && decName(wn[1]); if (v) names[i[1]] = v }
+    if (names && !names[i[1]]) { const wn = b.match(/\(WeaponName\s+"([^"]*)"/); const v = wn && decName(wn[1], gbk); if (v) names[i[1]] = v }
     for (const k of ['BigIconName', 'StandardName']) {
       const x = b.match(new RegExp('\\(' + k + '\\s+"([^"]*)"'));
       const v = x && x[1].trim().toLowerCase();
@@ -80,6 +80,7 @@ function buildRegion(file) {
   const byKey = new Map();   // key -> Map(name -> {n, id})
   const dates = {};          // key -> ngày ra mắt sớm nhất (YYYYMMDD)
   const codeMap = new Map(); // mã nội bộ -> Map(name -> {n, id})
+  const fByKey = new Map(), fDates = {};   // skin (_ITEM_TYPE = F): key -> Map(name -> {n, id})
   for (let r = 1; r < rows.length; r++) {
     const v = rows[r];
     const ty = (v && v[I._ITEM_TYPE] || '').trim();
@@ -90,6 +91,16 @@ function buildRegion(file) {
       if (/^[\w\-]+$/.test(cd) && /[_]/.test(cd) && sn && sn !== '-') {
         const c = cd.toLowerCase(), M = codeMap.get(c) || new Map(), id = +v[I._ITEM_ID] || 0;
         const e = M.get(sn) || { n: 0, id }; e.n++; e.id = Math.min(e.id, id); M.set(sn, e); codeMap.set(c, M);
+      }
+    }
+    if (ty === 'F') {   // skin (vd C4_Season1_Classic, C4_retake): giữ riêng, chỉ dùng khi WeaponIndex trong BF005 không có món W nào (xem phần BF005 bên dưới)
+      const fk = (v[I._ItemIndexInBute] || '').trim();
+      let fn = clean(v[I._SHORT_NAME]);
+      if (/^\d+$/.test(fk) && fk !== '0' && fn && fn !== '-') {
+        const M = fByKey.get(fk) || new Map(), id = +v[I._ITEM_ID] || 0, e = M.get(fn) || { n: 0, id };
+        e.n++; e.id = Math.min(e.id, id); M.set(fn, e); fByKey.set(fk, M);
+        const dt = I._REG_DATE != null ? regDate(v[I._REG_DATE]) : 0;
+        if (dt && (!fDates[fk] || dt < fDates[fk])) fDates[fk] = dt;
       }
     }
     if (ty !== 'W') continue;   // vũ khí (kể cả _ItemButeType = 0, vd Scar L-S-Tigre L. CFS Odin bên Brazil)
@@ -117,9 +128,12 @@ function buildRegion(file) {
   }
   const code = {};
   for (const [c, M] of codeMap) code[c] = [...M.entries()].sort((a, b) => b[1].n - a[1].n || a[1].id - b[1].id).map(x => x[0]);
-  return { names: out, alias, code, dates };
+  const fnames = {};
+  for (const [k, M] of fByKey) fnames[k] = [...M.entries()].sort((a, b) => b[1].n - a[1].n || a[1].id - b[1].id).map(x => x[0]);
+  return { names: out, alias, code, dates, fnames, fdates: fDates };
 }
 
+const FSKIN = {};   // khu vực -> tên skin (_ITEM_TYPE = F) theo WeaponIndex
 const res = { built: new Date().toISOString(), regions: {}, alias: {}, icon: {}, code: {}, bfname: {}, date: {} };
 if (fs.existsSync(SRC_DIR)) {
   for (const f of fs.readdirSync(SRC_DIR)) {
@@ -130,6 +144,7 @@ if (fs.existsSync(SRC_DIR)) {
     try {
       const b = buildRegion(path.join(SRC_DIR, f));
       res.regions[region] = b.names; res.alias[region] = b.alias; res.code[region] = b.code; res.date[region] = b.dates;
+      FSKIN[region] = { names: b.fnames, dates: b.fdates };
       console.log(f + ' -> ' + region + ': ' + Object.keys(res.regions[region]).length + ' vũ khí');
     } catch (e) { console.log('Lỗi ' + f + ': ' + e.message) }
   }
@@ -142,9 +157,14 @@ if (fs.existsSync(BF_DIR)) {
     const code = m[1].toUpperCase(), region = REGION_OF[code];
     if (!region || !res.regions[region]) { console.log('Bỏ qua ' + f + (region ? ' (chưa có Item' + code + '.csv)' : ' (chưa khai báo hậu tố ' + code + ')')); continue }
     try {
-      const wn = {}, ic = buildIcons(path.join(BF_DIR, f), wn), out = {}, bn = {};
+      const wn = {}, ic = buildIcons(path.join(BF_DIR, f), wn, code === 'CN'), out = {}, bn = {};
       for (const [k, v] of Object.entries(ic)) {
-        const a = v.filter(x => res.regions[region][x]);
+        let a = v.filter(x => res.regions[region][x]);
+        if (!a.length && FSKIN[region]) {   // không có món W: dùng tên skin F cùng WeaponIndex (vd C4-再燃火线 = C4_Season1_Classic)
+          const fs2 = FSKIN[region];
+          a = v.filter(x => fs2.names[x]);
+          a.forEach(x => { res.regions[region][x] = fs2.names[x]; if (fs2.dates[x] && !res.date[region][x]) res.date[region][x] = fs2.dates[x]; });
+        }
         if (a.length) out[k] = a;
         else { const n = v.map(x => wn[x]).find(Boolean); if (n) bn[k] = n }   // mã có trong BF005 nhưng không có món trong ItemXX.csv (vd DualAxe) => dùng WeaponName của BF005
       }

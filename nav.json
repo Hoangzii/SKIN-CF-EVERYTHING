@@ -1,5 +1,6 @@
 [
   { "name": "Weapon",      "path": "/weapon/" },
   { "name": "Skin",        "path": "/skin/" },
-  { "name": "Weapon Sets", "path": "/sets/" }
+  { "name": "Weapon Sets", "path": "/sets/" },
+  { "name": "C4",          "path": "/c4/" }
 ]

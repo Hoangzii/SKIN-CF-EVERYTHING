@@ -1,0 +1,1752 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C4</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f5f5;--card:#fff;--tx:#111;--sub:#555;--line:#d9d9d9;--accent:#1677ff;--label:#99ccff;--label-tx:#111;--scope-bg:#000}
+@media(prefers-color-scheme:dark){:root{--bg:#141414;--card:#1f1f1f;--tx:#eee;--sub:#aaa;--line:#3a3a3a;--label:#2b4a73;--label-tx:#fff}}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Lexend',system-ui,sans-serif;background:var(--bg);color:var(--tx);padding:20px 16px 40px}
+h1{text-align:center;margin:6px 0 2px;font-size:26px;font-weight:700}
+.ver{text-align:center;color:var(--sub);font-size:13px;margin-bottom:14px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:10px auto;max-width:1300px}
+.bar input[type=text]{width:min(420px,100%);padding:8px 12px}
+input,select,button{font-family:inherit;font-size:13px;padding:7px 10px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--tx)}
+select{min-width:140px;max-width:220px}
+button{cursor:pointer}
+button.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+label.chk{display:flex;align-items:center;gap:6px;font-size:14px;cursor:pointer}
+#filters{flex-wrap:nowrap;overflow-x:auto;max-width:1600px;justify-content:stretch;align-items:center}
+#filters select{flex:1 1 0;min-width:0;max-width:none}
+#filters label.chk{flex:none;white-space:nowrap}
+#filters .tsel{flex:1 1 0;min-width:0;position:relative;padding:7px 28px 7px 10px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--tx);font-size:13px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;user-select:none}
+#filters .tsel::after{content:'▾';position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--sub)}
+.tm{position:fixed;z-index:70;display:none;align-items:flex-start;font-size:13px}
+.tm.on{display:flex}
+.tm .p1,.tm .p2,.tm .p3{background:var(--card);color:var(--tx);border:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.25);max-height:70vh;overflow-y:auto;min-width:150px}
+.tm .p2,.tm .p3{display:none;margin-left:-1px}
+.tm .mi{display:flex;justify-content:space-between;gap:14px;padding:7px 12px;cursor:pointer;white-space:nowrap}
+.tm .mi:hover,.tm .mi.act{background:var(--accent);color:#fff}
+.tm .mi .ar{font-size:9px;opacity:.7;align-self:center}
+.grid{--gap:14px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--gap);max-width:1600px;margin:18px auto}
+.item{background:var(--card);border-top:3px solid var(--label);border-radius:2px;padding:10px 8px 0;display:flex;flex-direction:column;align-items:center;min-height:124px;position:relative;box-shadow:0 1px 3px rgba(0,0,0,.08);transition:transform .12s,box-shadow .12s}
+.item:hover{transform:translateY(-2px);box-shadow:0 4px 10px rgba(0,0,0,.18);border-top-color:var(--accent)}
+.item .pic{position:relative;height:100px;width:100%;display:flex;align-items:center;justify-content:center}
+.item img.w{max-width:100%;max-height:100px;object-fit:contain}
+.item .noimg{font-size:11px;color:var(--sub)}
+.tgl{display:none;flex-wrap:nowrap;gap:3px;justify-content:center;margin:0;padding:6px 6px 0;width:100%}
+.tgl button{flex:1 1 0;min-width:0;height:18px;white-space:nowrap;font-size:8px;font-weight:500;line-height:1;padding:4px 1px;border:1px solid var(--accent);border-radius:4px;background:var(--card);color:var(--accent);cursor:pointer}
+.tgl button.on{background:var(--accent);color:#fff;font-weight:600}
+.foot{margin-top:auto;width:calc(100% + 16px);min-height:48px;display:flex;flex-direction:column;background:var(--label);color:var(--label-tx)}
+.badges{position:absolute;left:8px;top:88px;display:flex;gap:4px;margin:0;min-height:0;z-index:1}   /* cố định góc dưới-trái vùng hình (top = 10px padding + 100px hình - 22px) */
+.badges img{width:20px;height:20px;object-fit:contain}
+.name{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font-size:10px;font-weight:600;padding:5px 4px;line-height:1.25}
+.name>span{display:block;text-align:center}
+.pager{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;font-size:13px;margin-top:10px}
+.pager input{width:64px}
+.pager .on{background:var(--accent);color:#fff;border-color:var(--accent)}
+#tip{position:fixed;z-index:50;pointer-events:none;background:rgba(40,40,40,.94);color:#fff;border-radius:6px;padding:10px 14px;font-size:12.5px;line-height:1.7;display:none;max-width:420px}
+#tip table{border-collapse:collapse}
+#tip tr.rm td{color:#9a9a9a}
+#tip tr.rm td:last-child{text-decoration:line-through}   /* tên khu vực: chỉ làm mờ; chữ Removed/tên vũ khí: mờ + gạch ngang */
+#tip s{text-decoration:line-through}
+#tip .tip-ids{color:#fbdf89;font-weight:700;margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid rgba(251,223,137,.35);word-break:break-all}
+.name s{text-decoration:line-through}
+/* ô tìm kiếm WEAPON LIST */
+.cb{position:relative;flex:1 1 0;min-width:0}
+.cb input{width:100%;padding-right:24px}
+.cb .cbx{position:absolute;right:7px;top:50%;transform:translateY(-50%);cursor:pointer;color:var(--sub);display:none;font-size:17px;line-height:1}
+.cb.has .cbx{display:block}
+.cbl{position:fixed;z-index:60;display:none;max-height:320px;overflow-y:auto;background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:4px;box-shadow:0 4px 14px rgba(0,0,0,.25);font-size:13px}
+.cbl div{padding:6px 10px;cursor:pointer;white-space:nowrap}
+.cbl div.act,.cbl div[data-i]:hover{background:var(--accent);color:#fff}
+.cbl div.none{color:var(--sub);cursor:default}
+#tip td{vertical-align:top;padding:0 0 0 0}
+#tip td:first-child{text-align:right;font-weight:700;padding-right:14px;white-space:nowrap}
+/* ---- Popup chi tiết khi bấm vào vũ khí ---- */
+#pop{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px}
+#pop.on{display:flex}
+#pop,#pop *{font-family:'Lexend',system-ui,sans-serif;font-weight:700}
+#pop .pbox{position:relative;width:max-content;min-width:min(780px,100%);max-width:100%;max-height:92vh;overflow:auto;background:var(--card);color:var(--tx);border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+#pop .phd{background:var(--label);color:var(--label-tx);padding:16px 52px 16px 22px;font-size:18px;line-height:1.3}
+#pop .phd .pbdg{display:inline-flex;align-items:center;gap:6px;margin-left:10px;vertical-align:middle;position:relative;top:-2px}   /* thẻ BADGES sau tên vũ khí trong popup */
+#pop .phd .pbdg img{height:24px;width:auto;object-fit:contain}
+#pop .px{position:absolute;top:12px;right:16px;font-size:22px;line-height:1;cursor:pointer;user-select:none;color:var(--label-tx)}
+#pop .pbd{display:flex;flex-wrap:nowrap;gap:24px;padding:20px 22px;align-items:center}   /* hình bên trái, tên khu vực bên phải: tên dài thì popup kéo ngang, không xuống dòng */
+#pop .pleft{flex:0 0 375px;width:375px;min-width:0}
+#pop .ppic{height:200px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:6px}
+#pop .ppic img.w{max-width:92%;max-height:170px;object-fit:contain}
+#pop .ppic .noimg{font-size:12px;color:var(--sub)}
+#pop .tgl{display:flex;flex-wrap:nowrap;justify-content:center;padding:10px 0 0}   /* nút trong popup: luôn 1 hàng */
+#pop .tgl button{flex:0 1 auto;min-width:0;height:auto;font-size:11px;padding:4px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pop .preg{flex:1 0 auto;font-size:14px;line-height:1.9}
+@media (max-width:700px){#pop .pbd{flex-wrap:wrap}#pop .pleft{flex:1 1 100%;width:auto}}   /* điện thoại: hình nằm trên */
+#pop .preg table{border-collapse:collapse}
+#pop .preg td{vertical-align:top;padding:0;white-space:nowrap}
+#pop .preg td:first-child{text-align:right;white-space:nowrap}
+#pop .preg td.sep{padding:0 12px;color:var(--sub)}
+#pop .preg tr.rm td{color:var(--sub)}
+#pop .preg tr.rm td:last-child{text-decoration:line-through}   /* tên khu vực (K–W): chỉ làm mờ, không gạch ngang */
+#pop .preg s{text-decoration:line-through}
+#pop .pyl{width:0;min-width:100%;box-sizing:border-box;background:#000;color:#fbdf89;padding:12px 22px;font-size:14px;line-height:1.7;text-align:left;word-break:break-all}
+#pop .pyl .lb{color:#fff}
+.item{cursor:pointer}
+/* ---- Nút SCOPE (giống trang /skin/) ---- */
+.scopebtn{position:absolute;right:-2px;bottom:6px;z-index:2;font-size:10px;line-height:1;padding:4px 9px;border:1px solid #8fa0cf;border-radius:3px;background:#2c3e75;color:#fff;font-weight:600;letter-spacing:.4px}
+.scopebtn:hover{background:#3b52a0}
+/* ---- Xem nhanh SCOPE khi rê chuột + cửa sổ phóng to khi bấm ---- */
+#sp{position:fixed;z-index:60;pointer-events:none;display:none;width:240px;height:180px;background:var(--scope-bg);border:1px solid #555;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+#sp img{width:100%;height:100%;object-fit:contain;display:block}
+#sp .noimg,#modal .noimg{color:#ccc;padding:14px;font-size:12px}
+#modal{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center}
+#modal.on{display:flex}
+#modal .box{position:relative;width:min(800px,92vw,calc(80vh*4/3));aspect-ratio:4/3;background:var(--scope-bg)}
+#modal .box img{width:100%;height:100%;object-fit:contain;display:block}
+#modal .mtg{position:absolute;left:0;right:0;top:100%;margin-top:10px;display:flex;gap:6px;justify-content:center}
+#modal .mtg:empty{display:none}
+#modal .mtg button{min-width:34px;padding:4px 10px;border:1px solid #8fa0cf;border-radius:3px;background:#2c3e75;color:#fff;font-weight:600}
+#modal .mtg button.on{background:#fbdf89;color:#111;border-color:#fbdf89}
+#modal .x{position:absolute;top:-38px;right:-2px;color:#fff;font:700 26px/1 'Lexend',sans-serif;cursor:pointer;user-select:none}
+#msg{text-align:center;color:var(--sub);padding:30px;font-size:14px}
+#msg.err{color:#d4380d}
+#msg:empty,.ver:empty{display:none}   /* ẩn khoảng trống khi không có thông báo */
+.grid{}@media(max-width:900px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:560px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<h1>C4</h1>
+<div class="ver" id="ver">Đang tải dữ liệu…</div>
+
+<div class="bar">
+  <input type="text" id="q" placeholder="Tìm tên vũ khí (mọi khu vực)…">
+  <button class="pri" id="btnSearch">Search</button>
+  <button id="btnReset">Reset</button>
+</div>
+<div class="bar" id="filters"></div>
+
+<div id="msg"></div>
+<div class="grid" id="grid"></div>
+<div class="pager" id="pager"></div>
+<div id="tip"></div>
+<div id="pop"><div class="pbox"><div class="phd" id="ptitle"></div><span class="px" id="pclose">&times;</span><div class="pbd"><div class="pleft"><div class="ppic" id="ppic"></div><div class="tgl" id="ptgl"></div></div><div class="preg" id="preg"></div></div><div class="pyl" id="pyl"></div></div></div>
+<div class="cbl" id="cbl"></div>
+<div id="sp"></div>
+<div id="modal"><div class="box"><div id="mimg"></div><span class="x" id="mx">X</span><div class="mtg" id="mtg"></div></div></div>
+
+<!-- data.js: giữ nguyên, không chỉnh sửa. Nếu file có khai báo SHEET_ID / SHEET_GID thì sẽ được dùng; nếu có mảng dữ liệu thì dùng làm dự phòng khi không tải được Sheet. -->
+<script src="data.js" onerror="void 0"></script>
+<script src="../weapon/regions.js" onerror="void 0"></script>
+<script>
+/* ================= CẤU HÌNH ================= */
+const CFG = {
+  SHEET_ID : (typeof SHEET_ID  !== 'undefined' && SHEET_ID)  || '1GVgZrCybnuEdGPtVE33NMCmwRWSqfgLHIuz2XAXxhoc',
+  GID      : (typeof SHEET_GID !== 'undefined' && SHEET_GID) || '2098056846',
+  // Danh sách các tab (sheet) trong file Google Sheets sẽ được đọc và GỘP lại thành một. Mỗi tab phải có dòng 1 là tiêu đề, cột A–W giống nhau.
+  // Mỗi phần tử là gid (dãy số trên URL sau #gid=) hoặc tên tab (ví dụ 'SNIPER'). Thêm tab mới chỉ cần thêm một dòng vào đây.
+  // Cách 1 (khuyên dùng): tạo 1 tab tên "TABS" trong Sheet, cột A liệt kê tên các tab (mỗi tab 1 dòng, bắt đầu từ dòng 1, không có tiêu đề;
+  // đặt dấu # đầu dòng để tạm tắt). Thêm tab mới chỉ cần thêm 1 dòng ở tab TABS, KHÔNG phải sửa file này.
+  TAB_LIST: '',   // Sheet KHÔNG có tab TABS => để trống. (Trước đây để 'TABS': Google trả về tab đầu tiên RIFLE thay vì báo lỗi; khi RIFLE đang bật bộ lọc, các dòng còn lại bị hiểu nhầm là tên tab => trang chỉ còn vài khẩu.)
+  // Cách 2 (dự phòng nếu chưa có tab TABS): liệt kê tên tab hoặc gid ở đây.
+  // Mọi tab vũ khí (KHÔNG có WEAPON SETS = 1723919006, tab đó dành cho trang /sets/)
+  // TRANG C4: chỉ đọc tab C4 (hình, scope, huy hiệu, tên khu vực dùng chung với trang /weapon/)
+  SHEETS: ['344153013' /* C4 */],
+  IMG_DIR  : '../weapon/img/',
+  // ---- SCOPE ----
+  // Hình scope: CHỈ tìm trong weapon/img/SCOPE/ (không dùng thư mục SCOPE của trang /skin/ nữa).
+  // Ô cột F (SCOPE) ghi tên file scope, vd AWM_RedFrameHawk_Scope. Ô trống => tra SCOPE_DATA bên dưới theo mã cột B (IMAGE). Không có => không hiện nút SCOPE.
+  SCOPE_DIRS: ['../weapon/img/SCOPE/'],
+  SCOPE_EXTS: ['.png'],   // đuôi file scope (tất cả scope hiện có đều .png; thêm '.jpg' nếu cần)
+  // TỰ NHẬN SCOPE (không cần điền cột F): trang tự tìm file theo mã cột B (bỏ BUYWEAPON_INFO_), không phân biệt hoa/thường:
+  //   <mã>_Scope.png, <mã>_Scope2.png, <mã>_Scope_2.png
+  // => Muốn khẩu nào có SCOPE chỉ cần chép hình đặt đúng tên vào weapon/img/SCOPE/. Có nhiều hình (Scope + Scope2) thì cửa sổ SCOPE có nút 1, 2.
+  // Cột F điền tay: ghi tên trước _Scope (vd AWM_RedFrameHawk_Ink) hoặc tên file đầy đủ. Ô F có chữ thì dùng đúng ô F, bỏ qua tự nhận.
+  SCOPE_STRICT: true,    // true = chỉ nhận scope theo cột F hoặc mã cột B trùng tên file (đúng quy tắc). false = đoán thêm (bỏ _NM, bảng SCOPE_DATA)
+  SCOPE_FAMILY: false,   // true = khẩu không có scope riêng thì dùng scope chung của dòng (vd M200CheyTac_Balance2025 -> M200CheyTac_Scope)
+  // Hình có thể nằm trong thư mục con của Img/ (vd Img/RIFLE/, Img/SNIPER/). Trang tự thử: thư mục trùng với cột TYPE (C) / CATEGORIZED (D)
+  // của dòng đó trước, rồi thư mục gốc Img/, rồi các thư mục trong danh sách dưới đây. Thêm tên thư mục mới vào đây nếu cần.
+  IMG_SUBDIRS: ['RIFLE','SNIPER','SMG','SHOTGUN','MG','PISTOL','MELEE','GRENADE','FLASHBANG','SMOKE','C4'],
+  // Vũ khí có nhiều mã ở cột B nhưng chỉ hiện HÌNH CỦA MÃ ĐẦU TIÊN, KHÔNG có nút (tên khu vực vẫn nhận theo mọi mã).
+  // Ghi tên cột A hoặc 1 mã ở cột B (bỏ BUYWEAPON_INFO_), không phân biệt hoa/thường.
+  // Thứ tự hiển thị (giống zaiqaq.pages.dev/clt): theo SỐ HIỆU VŨ KHÍ (WeaponIndex / _ItemIndexInBute), nhỏ trước. RELEASE_ORDER = thứ tự khu vực dùng để dò số hiệu.
+  // Ngày lấy của khu vực đầu tiên có dữ liệu theo thứ tự dưới đây. Không có => cuối loại đó, giữ thứ tự Sheet.
+  // Gộp các dòng cùng tên gốc dạng "Tên (Nhãn)" thành 1 thẻ: tiêu đề = Tên, nút bấm = các Nhãn (theo thứ tự trong Sheet)
+  NAME_MERGE: ['Umbrella-Guan Xiaoyu'],
+  SORT_BY_INDEX: false,   // true = sắp theo số hiệu vũ khí giống zaiqaq; false = thứ tự Google Sheet (như ban đầu)
+  RELEASE_ORDER: ['China','Vietnam','Brazil','West','Philippines'],
+  // Các vũ khí ra mắt CÙNG NGÀY xếp theo loại (cột C - TYPE) theo thứ tự này
+  TYPE_ORDER: ['RIFLE','SNIPER','SMG','MG','SHOTGUN','PISTOL','MELEE','THROW','C4'],
+  SINGLE_IMAGE: ['Knife-Hunting', 'Knife-Hunting Blade', 'M14 EBR-QT', 'Barrett M82A1-Red Dragon', 'Barrett M82A1-Royal Dragon'],
+  // Cả dòng có cột E (gốc vũ khí) thuộc danh sách này: nếu cột B có từ 2 BUYWEAPON_INFO trở lên => chỉ hiện hình đầu, không nút (khu vực vẫn nhận diện đủ các mã)
+  SINGLE_IMAGE_BASE: ['AK47-Scope'],
+  BADGE_DIR: '../weapon/img/badges/',
+  BADGE_POPUP_ONLY: ['slug'],   // thẻ chỉ hiện trong popup (không hiện trên thẻ ngoài lưới)
+  BADGE_ALIAS: { slug:'slugammo14' },   // chữ ghi ở cột BADGES -> tên file (bỏ tag_): ghi "Slug" => tag_slugammo14.png. Thêm cặp mới nếu tên file khác chữ ghi trong Sheet
+  IMG_PREFIX: 'BUYWEAPON_INFO',
+  // Chỉ số cột (A=0). Đổi tại đây nếu sheet đổi cấu trúc.
+  // Cột F = SCOPE (chèn sau WEAPON LIST) => CLASS/CLASS/SPECIAL/BADGES/khu vực lùi 1 cột: G,H,I,J, K–W
+  COL: { name:0, image:1, c:2, d:3, e:4, scope:5, f:6, g:7, h:8, badges:9, regionFrom:10, regionTo:22 },
+  // Nút đổi hình: lấy từ chính ô cột B. Ô có 1 tên => không có nút. Ô có 2+ tên (cách nhau bằng dấu , ; hoặc xuống dòng) => mỗi tên là 1 nút,
+  // tất cả nằm chung thư mục Img/. Chữ trên nút: tìm luật trong VARIANT_RULES có đoạn tên (tokens) nằm trong tên file, nếu không thì dùng DEFAULT_LABELS theo thứ tự.
+  // Gộp các dòng riêng thành 1 thẻ: tokens là đoạn tên file khác nhau giữa các biến thể ('' = bản gốc, không có đoạn đó).
+  // Dòng nào có tên file chỉ khác nhau đúng đoạn này (cùng thư mục Img/) sẽ được gộp, thứ tự nút theo thứ tự tokens.
+  GROUP_RULES: [],   // (không dùng nữa - gộp khung do VARIANT_RULES có merge:true đảm nhiệm)
+  DEFAULT_LABELS: ['Normal','Change'],
+  // Luật có merge:true sẽ GỘP nhiều dòng của Sheet thành 1 khung: các file chỉ khác nhau ở token (hoặc không có token = nút đầu/mặc định).
+  VARIANT_RULES: [
+    { match:'ThrowingAxe', tokens:['','ThrowingAxe'], labels:['Normal','Throwing'] },   // rìu có bản ném, vd BCAxe_Beast + ThrowingAxe_Beast
+    { match:'USPMatch', tokens:['','USPMatch_S_'], labels:['Default','Silencer'] },   // USP Match có bản _S_ (giảm thanh), vd USPMatch_BornBeast + USPMatch_S_BornBeast
+    { match:'_Slug', tokens:['','_BuckShot','_Slug'], labels:['Normal','Normal','Slug'] },   // shotgun có 2 mã: mã kết thúc _Slug = Slug, mã còn lại = Normal
+    { match:'M249SPW', tokens:['','_Changemode','_Chg'], labels:['Normal','Shoulder Firing','Shoulder Firing'] },   // mọi khẩu M249 SPW có 2 chế độ
+    { match:'M249SPW', tokens:['','_Changemode','_Chg'], labels:['Normal','Change Mode','Change Mode'] },   // mọi M249 SPW có 2 hình (Urban, Unyielding Spirit...). match = chỉ áp dụng cho tên hình có chứa đoạn này
+    { tokens:['DualUZI-Gold','DualUZI-Gold_2'], labels:['World','Vietnam'] },
+    { tokens:['RifleBeast','KnifeBeast'], labels:['Default','Change Mode'] },
+    { tokens:['BaiHu_VN26_NM','BaiHu_VN26'], labels:['Original','Virtus.Pro'] },
+    { tokens:['Dominator_VN26_nm','Dominator_VN26'], labels:['Original','Twisted Minds'] },
+    { tokens:['AWM-GOLD','AWM_GOLD'], labels:['World','JP/KR'] },
+    { tokens:['BurningShot','BurningShot_Charge'], labels:['Normal','Charged'] },
+    { tokens:['','_DrumMag'], labels:['Normal','Drum Magazine'], merge:true },
+    { tokens:['','_Dmag'], labels:['Normal','Drum Magazine'], merge:true },
+    { tokens:['','_Drum'], labels:['Normal','Drum Magazine'], merge:true },
+    { tokens:['_Rifle','_Knife'], labels:['Gun','Knife'] },
+    { tokens:['','_Carbine'], labels:['Default','Carbine'] },
+    { tokens:['_GSpirit', '_GSpirit_Changemode'],         labels:['Normal','Change Mode'] },
+    { tokens:['','_Changemode'], labels:['Normal','Dual'] },
+    { tokens:['_Protocol','_Protocol_Chg'], labels:['Normal','Change Mode'] },
+    { tokens:['_UnderTech','_UnderTech_Chg'], labels:['Normal','Change Mode'] },
+    { tokens:['_UT','_UT_Chg'], labels:['Normal','Change Mode'] },
+    { tokens:['M200_DemonicBeast','M200_DemonicBeast_Chg','M200_DemonicBeast_PVE'], labels:['PVP','PVE','PVE Charged'] },
+    { tokens:['','_Chg'], labels:['Normal','Dual'] },
+    { tokens:['','_DMR'], labels:['Normal','DMR'] },
+    { tokens:['','_Change'], labels:['Default','Change'] },
+    { tokens:['','_spear','_wheel'], labels:['PVP','Spear','Wheel'] },
+    { tokens:['9A91_WildEagle','9A91_WildEagle_Silencer','9A91_WildEagle_Scope','9A91_WildEagle_ExtendMag'], labels:['Default','Silencer','Scope','Ext. Mag'], },
+    { tokens:['_XS_1','_XS_2'], labels:['Grip','No Grip'] },
+    // { tokens:['','_NT'],               labels:['regular','De-sign'] },   // hậu tố: ví dụ _NT thêm cuối tên file
+    // { tokens:['_A','_B','_C'],         labels:['Một','Hai','Ba'] },     // 3 nút
+  ],
+  CLOSED_REGIONS: ['Russia','Indonesia','Korea','South Korea','Español','Europe','SEA','Japan','Taiwan'],   // khu vực đã ngừng hoạt động: mọi dữ liệu của cột này bị gạch ngang + xám. Hoặc ghi "Russia (Removed)" ngay tiêu đề cột trong Sheet.
+  CLOSED_FROM: 15,   // chỉ tiêu đề cột P (=15) trở đi (P–W) mà bị gạch ngang trong Sheet mới tính là khu vực đóng "(Closed)"
+  REMOVED_WORDS: ['Removed','Closed'],   // từ đánh dấu ngừng hoạt động trong ô khu vực (thêm từ khác nếu cần, vd 'Đã gỡ')
+  POPUP_REGIONS: ['China','Vietnam','Brazil','West','Philippines'],   // 5 dòng khu vực trong popup (đúng tên cột khu vực trong Sheet)
+  HOVER_TIP: false,   // false = tắt bảng tên khu vực khi rê chuột vào thẻ (true để bật lại)
+  PER_PAGE: 20,
+  // Menu CLASS (cột F → G) và SPECIAL (cột H). Sửa tại đây nếu cần.
+  CLASS_LABEL: 'CLASS',
+  CLASS_MENU: [                            // thứ tự menu CLASS
+    {text:'ALL',type:'all'},                 // xoá hết bộ lọc (như Reset)
+    {text:'NORMAL'},                         // lọc cột F = NORMAL
+    {text:'VVIP',kidsKw:['VVIP','INFINITY','NON-VVIP']},  // cột F = VVIP, mũi tên → nhận diện từ khoá ở cột G
+    {text:'SVIP'},                           // lọc cột F = SVIP
+    {text:'NON-VVIP',type:'kw'},             // mọi vũ khí có chữ NON-VVIP ở cột F hoặc G
+    {text:'NOBLE GOLD',kids:['VVIP','NON-VVIP']},  // cột F = NOBLE GOLD, mũi tên → cột G
+    {text:'FIGURINE'},                       // lọc cột F = FIGURINE
+    {text:'TOURNAMENT',type:'tour'},         // mũi tên → các mục trong CFG.TOURNAMENT bên dưới
+    {text:'RANK MATCH',type:'rank'}          // vũ khí có thẻ RankMatch ở cột BADGES
+  ],
+  // TOURNAMENT ▶ ...  col:'name' = tên cột A · col:'region' = tên ở cột K–O (5 khu vực, kể cả tên tự điền)
+  TOURNAMENT: [
+    {text:'Balance',             col:'name',   re:/\bBalance\b(\s*20(1[6-9]|2[0-6]))?/i},   // Balance, Balance 2016 … Balance 2026
+    {text:'CrossFire Star',      col:'region', re:/\(\s*Tournament\s*\)/i},   // ô K–O có ghi "(Tournament)", vd "AK47-CFS 2013 (Tournament)"
+    {text:'World Cyber Games',   col:'name',   re:/\bWCG\b(?!\s*China)/i},   // WCG nhưng KHÔNG lấy "WCG China"
+    {text:'World Esport Master', col:'name',   re:/\bWEM\b/i}
+  ],
+  SPECIAL_LABEL: 'SPECIAL',
+  SPECIAL_BADGES: { BOLT:['PVE','NANO'] },  // mục BOLT chỉ hiện vũ khí có ĐỦ các thẻ này ở cột I (xoá dòng này nếu không cần)
+  SPECIAL_KEYS: ['PVE','NANO','BOLT'],     // lọc ô cột H có chứa từ khoá
+  // Khoá Google Sheets API (miễn phí) - cần nếu muốn (1) web nhận định dạng GẠCH NGANG thật của ô (cột J–V) và (2) bộ lọc "Create a filter" trong Sheet KHÔNG làm mất dòng trên web.
+  // Có khoá thì web đọc toàn bộ dữ liệu bằng Sheets API (bỏ qua bộ lọc). Không có khoá thì đọc qua gviz: dòng bị bộ lọc ẩn sẽ không hiện (dùng "Filter views" thì không sao).
+  // Để trống '' thì web chỉ nhận chữ gạch ngang kiểu Unicode (R̶u̶s̶s̶i̶a̶) và chữ "Removed". Xem hướng dẫn tạo khoá trong tin nhắn.
+  API_KEY: 'AIzaSyDQvM2kN1P3HgT2mhzNYmTpCIUm-Ay5IiA',
+  // Tự điền tên khu vực (cột K–O) từ thư mục "ITEMCFT WORLD" (file regions.json do Cloudflare tạo khi build). Để '' để tắt.
+  // Ô có chữ trong Sheet luôn được ưu tiên; ô trống mới tự điền; ghi "-" vào ô = khu vực đó không có.
+  AUTO_REGIONS: '../weapon/regions.json',
+  AUTO_MARK: false   // true (hoặc thêm ?auto vào cuối link) = tô màu những tên được tự điền để kiểm tra
+};
+
+/* ================= DỮ LIỆU SCOPE (đối chiếu weapon/img/SCOPE, bổ sung từ trang /skin/) =================
+   mã cột B (bỏ BUYWEAPON_INFO_) -> tên file scope. Ô SCOPE (cột F) trong Sheet có giá trị thì ưu tiên ô đó. */
+const SCOPE_DATA = {
+  "G36C_Specular": "G36C_Specular_Scope",
+  "G36C_Specular_GC": "G36C_Specular_GC_Scope",
+  "G36C_Specular_GTHV_NM": "G36C_Specular_GTHV_Scope",
+  "G36C_Specular_SC": "G36C_Specular_SC_Scope",
+  "G36": "G36_Scope",
+  "M14EBR_S_HyperTech": "M14EBR_S_HyperTech_Scope",
+  "ScarLight_Scope_Elite_Orca": "ScarLight_Scope_Elite_Orca_Scope",
+  "AWM_ClassicBeast": "AWM_ClassicBeast_Scope",
+  "AWM-Infernal_Dragon": "AWM-Infernal_Dragon_Scope",
+  "AWM_A_InfernalDragon_CFS17": "AWM_A_InfernalDragon_CFS17_Scope",
+  "AWM_A_InfernalDragon_Prime": "AWM_A_InfernalDragon_Prime_Scope",
+  "AWM_RedFrameHawk": "AWM_RedFrameHawk_Scope",
+  "AWM_RedFrameHawk_ADNL": "AWM_RedFrameHawk_ADNL_Scope",
+  "AWM_RedFrameHawk_Flowing": "AWM_RedFrameHawk_Flowing_Scope",
+  "AWM_RedFrameHawk_Foliage": "AWM_RedFrameHawk_Foliage_Scope",
+  "AWM_RedFrameHawk_HLW26": "AWM_RedFrameHawk_HLW26_Scope",
+  "AWM_RedFrameHawk_Ink": "AWM_RedFrameHawk_Ink_Scope",
+  "AWM_RedFrameHawk_Jewelry": "AWM_RedFrameHawk_Jewelry_Scope",
+  "AWM_RedFrameHawk_LuDou": "AWM_RedFrameHawk_LuDou_Scope",
+  "AWM_RedFrameHawk_LuDou_NM": "AWM_RedFrameHawk_LuDou_Scope",
+  "AWM_RedFrameHawk_NT": "AWM_RedFrameHawk_NT_Scope",
+  "AWM_RedFrameHawk_NL": "AWM_RedFrameHawk_NL_Scope",
+  "AWM_RedFrameHawk_Phoenix2": "AWM_RedFrameHawk_Phoenix2_Scope",
+  "AWM_RedFrameHawk_NoMark": "AWM_RedFrameHawk_Scope",
+  "AWM_RedFrameHawk_Space": "AWM_RedFrameHawk_Space_Scope",
+  "AWM_RedFrameHawk_TCG_NM": "AWM_RedFrameHawk_TCG_NM_Scope",
+  "AWM_RedFrameHawk_LLDQ": "AWM_RedFrameHawk_LLDQ_Scope",
+  "AWM_RedFrameHawk_TV": "AWM_RedFrameHawk_TV_Scope",
+  "AWM_RedFrameHawk_CNCF": "AWM_RedFrameHawk_CNCF_NM_Scope",
+  "Wukong_AWM_RedFrameHawk": "Wukong_AWM_RedFrameHawk_Scope",
+  "Wukong_AWM_RedFrameHawk_BL": "Wukong_AWM_RedFrameHawk_Scope",
+  "Wukong_AWM_RedFrameHawk_BR": "Wukong_AWM_RedFrameHawk_Scope",
+  "Wukong_AWM_RedFrameHawk_OR": "Wukong_AWM_RedFrameHawk_Scope",
+  "Wukong_AWM_RedFrameHawk_KING": "Wukong_AWM_RedFrameHawk_Scope",
+  "Wukong_AWM_RedFrameHawk_OR2": "Wukong_AWM_RedFrameHawk_Scope",
+  "Wukong_AWM_RedFrameHawk_PR": "Wukong_AWM_RedFrameHawk_Scope",
+  "Wukong_AWM_RedFrameHawk_RE": "Wukong_AWM_RedFrameHawk_Scope",
+  "Wukong_AWM_RedFrameHawk_WH": "Wukong_AWM_RedFrameHawk_Scope",
+  "M82A1_S_Born_Beast": "M82A1_S_BornBeast_Scope",
+  "M82A1_S_BornBeast_BlackHole": "M82A1_S_BornBeast_BlackHole_Scope",
+  "M82A1_S_BornBeast_BlackMamba": "M82A1_S_BornBeast_BlackMamba_Scope",
+  "M82A1_S_BornBeast_BlackRunes": "M82A1_S_BornBeast_BlackRunes_Scope",
+  "M82A1_S_BornBeast_BlackDS": "M82A1_S_BornBeast_BlackDS_Scope",
+  "M82A1_S_BornBeast_HuluXD": "M82A1_S_BornBeast_HuluXD_Scope",
+  "M82A1_S_BornBeast_HuluXD_NM": "M82A1_S_BornBeast_HuluXD_Scope",
+  "M82A1_S_BornBeast_Carrack": "M82A1_S_BornBeast_Carrack_Scope",
+  "M82A1_S_BornBeast_CFS18_NM": "M82A1_S_BornBeast_CFS18_NM_Scope",
+  "M82A1_S_BornBeast_CFPL_AG_NM": "M82A1_S_BornBeast_CFPL_AG_NM_Scope",
+  "M82A1_S_BornBeast_CFSTAR18": "M82A1_S_BornBeast_CFSTAR18_Scope",
+  "M82A1_S_BornBeast_CFS20": "M82A1_S_BornBeast_CFS20_Scope",
+  "M82A1_S_BornBeast_Champion": "M82A1_S_BornBeast_Champion_Scope",
+  "M82A1_S_BornBeast_Douyu_NM": "M82A1_S_BornBeast_Douyu_Scope",
+  "M82A1_S_BornBeast_DYZYW": "M82A1_S_BornBeast_DYZYW_Scope",
+  "M82A1_S_BornBeast_GunNiang": "M82A1_S_BornBeast_GunNiang_Scope",
+  "M82A1_S_BornBeast_Kite_NM": "M82A1_S_BornBeast_Kite_NM_Scope",
+  "M82A1_S_BornBeast_LiveCF": "M82A1_S_BornBeast_LiveCF_Scope",
+  "M82A1_S_BornBeast_MVP20_NM": "M82A1_S_BornBeast_MVP20_Scope",
+  "M82A1_S_BornBeast_Orchid": "M82A1_S_BornBeast_Orchid_Scope",
+  "M82A1_S_BornBeast_Prime": "M82A1_S_BornBeast_Prime_Scope",
+  "M82A1_BornBeast_Punk": "M82A1_BornBeast_Punk_Scope",
+  "M82A1_S_BornBeast_PFuXi": "M82A1_S_BornBeast_PFuXi_Scope",
+  "M82A1_S_BornBeast_QQMBS_NM": "M82A1_S_BornBeast_QQMBS_NM_Scope",
+  "M82A1_S_BornBeast_SS": "M82A1_S_BornBeast_SS_Scope",
+  "M82A1_S_BornBeast_Stellar": "M82A1_S_BornBeast_Stellar_Scope",
+  "M82A1_S_BornBeast_TA": "M82A1_S_BornBeast_TA_Scope",
+  "M82A1_S_BornBeast_Winter": "M82A1_S_BornBeast_Winter_Scope",
+  "M82A1_S_BornBeast_Dongmie": "M82A1_S_BornBeast_Dongmie_Scope",
+  "M82A1-IronShark": "M82A1-IronShark_Scope",
+  "M82A1_IronShark_CFAPP_ORG": "M82A1_IronShark_CFAPP_ORG_Scope",
+  "M82A1-IronShark_Ipdance": "M82A1-IronShark_Ipdance_Scope",
+  "M82A1_IronShark_NoMark": "M82A1-IronShark_Scope",
+  "M82A1_IronShark_Prime": "M82A1_IronShark_Prime_Scope",
+  "M82A1_Jewelry": "M82A1_Jewelry_Scope",
+  "M82A1_Jewelry_12CZS": "M82A1_Jewelry_12CZS_Scope",
+  "M82A1_Jewelry_BlackLotus": "M82A1_Jewelry_BlackLotus_Scope",
+  "M82A1_Jewelry_FanService": "M82A1_Jewelry_FanService_Scope",
+  "M82A1_IronShark_ZhuQue": "M82A1_IronShark_ZhuQue_Scope",
+  "M82A1_IronShark_ZhuQue_NM": "M82A1_IronShark_ZhuQue_Scope",
+  "M82A1_IronShark_ZhuQue_Wns": "M82A1_IronShark_ZhuQue_Wns_Scope",
+  "M200CheyTac": "M200CheyTac_Scope",
+  "M200Cheytac_Dominator": "M200Cheytac_Dominator_Scope",
+  "M200Cheytac_Dominator_22WC_NM": "M200Cheytac_Dominator_22WC_NM_Scope",
+  "M200Cheytac_Dominator_23WC_NM": "M200Cheytac_Dominator_23WC_NM_Scope",
+  "M200Cheytac_Dominator_C_AG_NM": "M200Cheytac_Dominator_C_AG_NM_Scope",
+  "M200Cheytac_Dominator_Ast20_NM": "M200Cheytac_Dominator_Ast20_NM_Scope",
+  "M200CheyTac_Dominator_BList": "M200Cheytac_Dominator_BList_Scope",
+  "M200Cheytac_Dominator_Caocao_NM": "M200Cheytac_Dominator_Caocao_Scope",
+  "M200Cheytac_Dominator_CAS_NM": "M200Cheytac_Dominator_CAS_NM_Scope",
+  "M200Cheytac_Dominator_CFS22_NM": "M200Cheytac_Dominator_CFS22_NM_Scope",
+  "M200Cheytac_Dominator_CP_NM": "M200Cheytac_Dominator_CP_Scope",
+  "M200Cheytac_Dominator_XL_NM": "M200Cheytac_Dominator_XL_NM_Scope",
+  "M200Cheytac_Dominator_FL": "M200Cheytac_Dominator_FL_Scope",
+  "M200CheyTac_Dominator_GRisk": "M200Cheytac_Dominator_GRisk_Scope",
+  "M200CheyTac_Dominator_HZ": "M200Cheytac_Dominator_HZ_Scope",
+  "M200CheyTac_Dominator_MVP21_NM": "M200Cheytac_Dominator_MVP21_NM_Scope",
+  "M200Cheytac_Dominator_Prismatic": "M200Cheytac_Dominator_Prismatic_Scope",
+  "M200Cheytac_Dominator_SS": "M200Cheytac_Dominator_SS_Scope",
+  "M200Cheytac_Dominator_Str": "M200Cheytac_Dominator_Str_Scope",
+  "M200Cheytac_Dominator_SDSB": "M200Cheytac_Dominator_SDSB_Scope",
+  "M200Cheytac_Dominator_TCG_NM": "M200Cheytac_Dominator_TCG_NM_Scope",
+  "M200Cheytac_Dominator_VN26_nm": "M200Cheytac_Dominator_VN26_Scope",
+  "M200Cheytac_Dominator_VN26": "M200Cheytac_Dominator_VN26_Scope",
+  "M200Cheytac_Dominator_YOD": "M200Cheytac_Dominator_YOD_Scope",
+  "M200Cheytac_Dominator_ZhouYu": "M200Cheytac_Dominator_ZhouYu_Scope",
+  "Kar98K": "Kar98K_Scope",
+  "Kar98k_Satellite": "Kar98k_Satellite_Scope",
+  "Kar98k_Satellite_CFPLS21": "Kar98k_Satellite_CFPLS21_Scope_2",
+  "Kar98k_Satellite_GunNiang": "Kar98k_Satellite_GunNiang_Scope",
+  "Kar98k_Satellite_Mechanical": "Kar98k_Satellite_Mechanical_Scope",
+  "Kar98k_Satellite_Nebula": "Kar98k_Satellite_Nebula_Scope",
+  "Kar98k_Satellite_Pharaoh": "Kar98k_Satellite_Pharaoh_Scope",
+  "Kar98k_Satellite_Snake": "Kar98k_Satellite_Snake_Scope",
+  "Kar98k_Satellite_SF2_NM": "Kar98k_Satellite_SF2_NM_Scope",
+  "Kar98k_Satellite_TCG_NM": "Kar98k_Satellite_TCG_Scope",
+  "Kar98k_Satellite_Underc": "Kar98k_Satellite_Underc_Scope",
+  "Savage110BA_Stardust": "Savage110BA_StarDust_Scope",
+  "VSK94_GoldEmpire": "VSK94_GoldEmpire_Scope",
+  "VSK94_GoldEmpire_Qingchun": "VSK94_GoldEmpire_Qingchun_Scope",
+  "EVO3A1_TransportShip": "EVO3A1_TransportShip_Scope",
+  "AWM_InfernalDragon_70KG_NM": "AWM_InfernalDragon_70KG_NM_Scope",
+  "AWM_InfernalDragon_Baisa_NM": "AWM_InfernalDragon_Baisa_NM_Scope",
+  "Barrett": "BARRET_Scope",
+  "HKG36C_TransportShip": "HKG36C_TransportShip_Scope",
+  "AWM_HyperTech": "AWM_HyperTech_Scope",
+  "Kar98k_AngelicBeast": "Kar98k_AngelicBeast_Scope",
+  "EVO3A1_S_Elite": "EVO3A1_S_Elite_Scope",
+  "ScorpionEVO3A1_Elite_Aniver": "ScorpionEVO3A1_Elite_Aniver_Scope",
+  "G36C": "HKG36C_Scope",
+  "ScorpionEVO3A1_Elite_Boss": "EVO3A1_Elite_Boss_Scope",
+  "ScorpionEVO3A1_Elite_NM": "EVO3A1_S_Elite_Scope"
+};
+const SCOPE_IDX = Object.fromEntries(Object.entries(SCOPE_DATA).map(([k,v])=>[k.toLowerCase(),v]));
+/* Trả về danh sách NHÓM tên file scope cần thử (theo thứ tự ưu tiên). Nhóm đầu tiên có ít nhất 1 hình tồn tại sẽ được dùng. */
+const SC_SUF=['_Scope','_Scope2','_Scope_2','_Scope3','_Scope_3','_Scope4','_Scope_4'];
+/* SCOPE ÉP THEO MÃ CỘT B (ưu tiên hơn cột SCOPE trong Sheet): mã (bỏ BUYWEAPON_INFO_) -> tên trước _Scope.
+   Trang tìm <tên>_Scope, _Scope2, _Scope3, _Scope4 (có hình nào hiện nút đó). */
+const SCOPE_FORCE={
+  'm82a1_ironbeast2':'M82A1_IronBeast2',            // Barrett M82A1-Transformers 2
+  'm82a1_ironbeast2_noblegold':'M82A1_IronBeast2_NobleGold'   // Barrett M82A1-Transformers 2 Noble Gold (scope riêng _NobleGold)
+};
+/* Nhận diện scope:
+   1) Cột F (điền tay): ghi TÊN trước _Scope (vd AWM_RedFrameHawk_Ink) hoặc tên file đầy đủ (vd AWM_RedFrameHawk_Ink_Scope2.png) đều được.
+      Trang tìm <tên>_Scope, <tên>_Scope2, <tên>_Scope_2. Nhiều tên cách nhau bằng dấu phẩy.
+   2) Cột F trống: mã cột B (sau BUYWEAPON_INFO_) phải TRÙNG với phần tên trước _Scope của file (không phân biệt hoa/thường, Scope hay Scope2).
+   SCOPE_STRICT:false thì dùng thêm cách đoán cũ (bỏ đuôi _NM, bảng SCOPE_DATA). */
+const scBase=x=>x.replace(/\.(png|jpg|jpeg|webp)$/i,'').replace(/_Scope(_?\d+)?$/i,'');
+function scopeOf(r,imgs){
+  const strip=x=>x.replace(/\.(png|jpg|jpeg|webp)$/i,'');
+  const G=[],seen=new Set(),add=g=>{g=g.filter(x=>{const k=x.toLowerCase();if(seen.has(k))return false;seen.add(k);return true});if(g.length)G.push(g)};
+  const fc=[...new Set(imgs.map(t=>strip(t.split(/[\\/]/).pop()).replace(/^.*?(?:BUYWEAPON_INFO_|BigItemIcon_)/i,'').toLowerCase()))].map(c=>SCOPE_FORCE[c]).filter(Boolean);
+  if(fc.length){add(fc.flatMap(x=>SC_SUF.map(s=>x+s)));return G}                // SCOPE_FORCE: ép scope theo mã cột B
+  const f=String(r[CFG.COL.scope]||'').split(/[,;\n|]+/).map(x=>x.trim()).filter(Boolean);
+  if(f.length){add(f.flatMap(x=>[strip(x),...SC_SUF.map(s=>scBase(x)+s)]));return G}   // cột F: chỉ dùng tên điền tay
+  const codes=[...new Set(imgs.map(t=>strip(t.split(/[\\/]/).pop()).replace(/^.*?(?:BUYWEAPON_INFO_|BigItemIcon_)/i,'')).filter(Boolean))];
+  codes.forEach(c=>add(SC_SUF.map(s=>c+s)));                                   // mã cột B = tên trước _Scope
+  if(!CFG.SCOPE_STRICT){
+    codes.forEach(c=>{const c2=c.replace(/_nm$/i,'');if(c2!==c)add(SC_SUF.map(s=>c2+s))});
+    codes.forEach(c=>{const v=SCOPE_IDX[c.toLowerCase()];if(v)add([v])});
+  }
+  if(CFG.SCOPE_FAMILY)codes.forEach(c=>{
+    const t=c.replace(/_nm$/i,'').split(/(?<=[-_])/);
+    for(let n=t.length-1;n>0;n--)add([t.slice(0,n).join('').replace(/[-_]+$/,'')+'_Scope']);
+  });
+  return G;
+}
+const scopeSrcList=v=>CFG.SCOPE_DIRS.flatMap(d=>CFG.SCOPE_EXTS.map(e=>d+encodeURIComponent(v)+e));
+/* Kiểm tra hình scope có tồn tại không: có manifest.json (Cloudflare) thì tra trong đó, không thì thử tải hình (chạy cả khi mở file trên máy). */
+const SC_CACHE=new Map();
+let SC_MAN=null;
+function scFind(name){
+  const key=name.toLowerCase();
+  if(SC_CACHE.has(key))return SC_CACHE.get(key);
+  if(SC_MAN===null)SC_MAN=Object.keys(MAN).some(k=>/(^|\/)img\/scope\//.test(k));
+  const urls=scopeSrcList(name),p=(async()=>{
+    let rest=urls;
+    if(SC_MAN){
+      for(const u of urls){const k=decodeURIComponent(u).toLowerCase();if(MAN[k])return MAN[k]}
+      rest=urls.filter(u=>/^\.\.\//.test(u));                                   // thư mục ngoài weapon/ (vd ../skin) không có trong manifest
+    }
+    for(const u of rest){
+      const ok=await new Promise(res=>{const im=new Image();im.onload=()=>res(true);im.onerror=()=>res(false);im.src=u});
+      if(ok)return u;
+    }
+    return '';
+  })();
+  SC_CACHE.set(key,p);return p;
+}
+async function scResolve(groups){
+  for(const g of groups){
+    const found=(await Promise.all(g.map(scFind))).filter(Boolean);
+    if(found.length)return found;
+  }
+  return [];
+}
+/* Nút SCOPE ban đầu ẩn; fillScopes() tìm hình rồi mới hiện nút (khẩu không có hình scope => không có nút). */
+const scopeBtn=r=>r&&r.scope&&r.scope.length?`<button type="button" class="scopebtn" data-r="${ROWS.indexOf(r)}" hidden>SCOPE</button>`:'';
+/* TÊN NÚT SCOPE THEO TỪNG KHẨU: mã cột B (bỏ BUYWEAPON_INFO_) -> { tên file scope (bỏ _Scope / _Scope2...) : tên nút } */
+const SCOPE_ROW_LABELS={
+  'kar98k_satellite_tcg_nm':{'kar98k_satellite_turtlelotus':'West','kar98k_satellite_tcg_nm':'Philippines',_order:['West','Philippines']}   // Kar 98K-Satellite The Crowning Glory (nút 1 = West, nút 2 = Philippines)
+};
+const scRowLabels=(codes,list)=>{
+  const m=codes.map(c=>SCOPE_ROW_LABELS[String(c).split(/[\\/]/).pop().replace(/\.(png|jpe?g|webp)$/i,'').replace(/^.*?(?:BUYWEAPON_INFO_|BigItemIcon_)/i,'').trim().toLowerCase()]).find(Boolean);
+  if(!m)return null;
+  return list.map((u,k)=>m[decodeURIComponent(String(u).split(/[\\/]/).pop()).replace(/\.(png|jpe?g|webp)$/i,'').replace(/_Scope(_?\d+)?$/i,'').toLowerCase()]||(m._order&&m._order[k])||'');   // không khớp tên file => theo thứ tự nút
+};
+function fillScopes(box){
+  box.querySelectorAll('.scopebtn[hidden][data-r]').forEach(async b=>{
+    const r=ROWS[+b.dataset.r];if(!r)return;
+    if(!r._sc)r._sc=scResolve(r.scope);
+    const list=await r._sc;
+    if(list.length&&b.isConnected){b.dataset.s=JSON.stringify(list);const L=scRowLabels(r.imgs||[],list);if(L)b.dataset.l=JSON.stringify(L);b.hidden=false}
+  });
+}
+
+/* ================= TẢI SHEET (JSONP, chạy được cả file:// ) ================= */
+let __gsN=0;
+function loadSheet(ref,headers){
+  return new Promise((resolve,reject)=>{
+    const cb='__gs'+(++__gsN)+'_'+Date.now();
+    const s=document.createElement('script');
+    const timer=setTimeout(()=>{cleanup();reject(new Error('Hết thời gian chờ. Kiểm tra Sheet đã chia sẻ "Anyone with the link – Viewer" chưa.'))},12000);
+    function cleanup(){clearTimeout(timer);delete window[cb];s.remove()}
+    window[cb]=r=>{cleanup();r&&r.status==='ok'?resolve(r.table):reject(new Error('Tab '+ref+' lỗi: '+JSON.stringify(r&&r.errors||r)))};
+    s.onerror=()=>{cleanup();reject(new Error('Tab '+ref+': không tải được (chưa public, sai tên/gid hoặc mất mạng).'))};
+    s.src=`https://docs.google.com/spreadsheets/d/${CFG.SHEET_ID}/gviz/tq?${/^\d+$/.test(String(ref).trim())?'gid='+String(ref).trim():'sheet='+encodeURIComponent(ref)}&headers=${headers===0?0:1}&tqx=out:json;responseHandler:${cb}&_=${Date.now()}`;
+    document.head.appendChild(s);
+  });
+}
+const cellStr=c=>c==null||c.v==null?'':String(c.f!=null&&typeof c.v==='number'?c.f:c.v).trim();
+
+/* ===== Đọc tab bằng link xuất CSV (export?format=csv&gid=...) =====
+   Cách này lấy TOÀN BỘ dòng của tab, KHÔNG bị bộ lọc ("Create a filter") trong Google Sheets làm ẩn dòng,
+   nên bạn lọc trong Sheet thoải mái, F5 trang web vẫn đủ dữ liệu. Cần gid (số sau #gid= trên URL của tab).
+   Nếu không đọc được (mạng chặn...) thì tự quay về cách đọc gviz cũ. */
+function parseCSV(t){
+  const out=[];let row=[],f='',q=false;
+  for(let i=0;i<t.length;i++){
+    const ch=t[i];
+    if(q){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=ch;continue}
+    if(ch==='"')q=true;
+    else if(ch===','){row.push(f);f=''}
+    else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;row.push(f);out.push(row);row=[];f=''}
+    else f+=ch;
+  }
+  if(f!==''||row.length){row.push(f);out.push(row)}
+  return out;
+}
+/* Cột "WEAPON SETS" (thêm tay giữa WEAPON LIST và SCOPE): tách riêng ra khỏi dòng => SCOPE, CLASS, ..., khu vực giữ nguyên vị trí cũ.
+   Giá trị cột được giữ ở r.wsets (dùng cho trang Sets). Sheet chưa có cột này thì không ảnh hưởng gì. */
+const WS_RE=/^\s*weapon\s*sets?\s*$/i;
+function dropWS(all,hdr){
+  const k=(hdr||all[0]||[]).findIndex(h=>WS_RE.test(String(h==null?'':h)));
+  if(k<0)return all;
+  return all.map((a,i)=>{const b=a.slice();const v=b.splice(k,1)[0];if(i)b.wsets=String(v==null?'':v).trim();return b});
+}
+async function loadCsv(gid){
+  const u=`https://docs.google.com/spreadsheets/d/${CFG.SHEET_ID}/export?format=csv&gid=${encodeURIComponent(gid)}&_=${Date.now()}`;
+  const r=await fetch(u,{cache:'no-store'});
+  if(!r.ok)throw new Error('CSV gid '+gid+': HTTP '+r.status);
+  const txt=await r.text();
+  if(/^\s*</.test(txt))throw new Error('CSV gid '+gid+': Sheet chưa chia sẻ công khai');
+  const L=CFG.COL.regionTo+1,all=dropWS(parseCSV(txt.replace(/^﻿/,'')));
+  const pad=a=>{const o=[];for(let i=0;i<L;i++)o.push(String(a[i]==null?'':a[i]).trim());o.wsets=a.wsets||'';return o};
+  if(!all.length)throw new Error('CSV gid '+gid+': trống');
+  return {headers:pad(all[0]),rows:all.slice(1).map(pad).filter(x=>x.some(Boolean))};
+}
+async function loadTab(ref){
+  ref=String(ref).trim();
+  const gid=/^\d+$/.test(ref)?ref:(TAB_GID[ref.toLowerCase()]||'');
+  if(gid){try{return await loadCsv(gid)}catch(e){console.warn('[CSV] '+e.message+' -> dùng gviz')}}
+  else console.warn('[CSV] tab "'+ref+'" chưa có gid -> đọc gviz (dòng bị bộ lọc trong Sheet có thể bị ẩn). Ghi gid vào cột B của tab TABS.');
+  return parseTable(await loadSheet(gid||ref));
+}
+const TAB_GID={};   // tên tab (chữ thường) -> gid, lấy từ cột B của tab TABS
+
+function parseTable(t){
+  let headers=t.cols.map(c=>(c.label||'').trim());
+  let rows=t.rows.map(r=>{const a=[];for(let i=0;i<t.cols.length;i++)a.push(cellStr(r.c&&r.c[i]));return a});
+  if(headers.every(h=>!h)&&rows.length){headers=rows.shift()}
+  const x=dropWS([headers,...rows]);
+  return {headers:x[0],rows:x.slice(1)};
+}
+
+/* ===== Đọc định dạng gạch ngang thật bằng Google Sheets API (gviz không trả về định dạng) ===== */
+function cellSegs(c){
+  if(!c||c.formattedValue==null||c.formattedValue==='')return null;
+  const t=String(c.formattedValue),tf=c.effectiveFormat&&c.effectiveFormat.textFormat;
+  const whole=!!(tf&&tf.strikethrough),runs=c.textFormatRuns;
+  if(!runs||!runs.length)return normSegs([{t,s:whole}]);
+  const a=[];
+  if((runs[0].startIndex||0)>0)a.push({t:t.slice(0,runs[0].startIndex),s:whole});
+  runs.forEach((ru,i)=>{
+    const b=i+1<runs.length?(runs[i+1].startIndex||0):t.length;
+    const f=ru.format&&ru.format.strikethrough;
+    a.push({t:t.slice(ru.startIndex||0,b),s:f!=null?!!f:whole});
+  });
+  return normSegs(a);
+}
+async function loadStrikes(refs){
+  const base='https://sheets.googleapis.com/v4/spreadsheets/'+CFG.SHEET_ID,key='key='+encodeURIComponent(CFG.API_KEY);
+  const j=async u=>{const r=await fetch(u),d=await r.json();if(d.error)throw new Error(d.error.message);return d};
+  const meta=await j(base+'?fields=sheets.properties(sheetId,title)&'+key);
+  const props=meta.sheets.map(s=>s.properties);
+  const titles=refs.map(ref=>{ref=String(ref).trim();const p=/^\d+$/.test(ref)?props.find(x=>String(x.sheetId)===ref):props.find(x=>x.title.toLowerCase()===ref.toLowerCase());return p?p.title:null});
+  const want=[...new Set(titles.filter(Boolean))];
+  if(!want.length)return refs.map(()=>null);
+  const last=String.fromCharCode(65+CFG.COL.regionTo+1);   // +1: chừa chỗ cho cột WEAPON SETS
+  const ranges=want.map(t=>'ranges='+encodeURIComponent("'"+t.replace(/'/g,"''")+"'!A:"+last)).join('&');
+  const fields='sheets(properties(title),data(rowData(values(formattedValue,effectiveFormat(textFormat(strikethrough)),textFormatRuns))))';
+  const d=await j(base+'?includeGridData=true&'+ranges+'&fields='+encodeURIComponent(fields)+'&'+key);
+  const byTitle={};
+  d.sheets.forEach(s=>{
+    const rd=(s.data&&s.data[0]&&s.data[0].rowData)||[];
+    const h=((rd[0]&&rd[0].values)||[]).map(c=>c&&c.formattedValue!=null?String(c.formattedValue):'');
+    const k=h.findIndex(x=>WS_RE.test(x));
+    byTitle[s.properties.title]=k<0?rd:rd.map(rw=>{const v=((rw&&rw.values)||[]).slice();v.splice(k,1);return Object.assign({},rw,{values:v})});   // bỏ cột WEAPON SETS
+  });
+  return titles.map(t=>t?byTitle[t]||null:null);
+}
+/* Sheets API trả về TOÀN BỘ dòng (kể cả dòng đang bị bộ lọc "Create a filter" ẩn), còn gviz thì bỏ các dòng bị lọc ẩn.
+   Nên khi có API_KEY, dữ liệu được đọc thẳng từ API => bật/tắt bộ lọc trong Sheet không làm mất dòng trên web. */
+function apiTable(api){
+  const L=CFG.COL.regionTo+1,fv=c=>c&&c.formattedValue!=null?String(c.formattedValue).trim():'';
+  const get=rw=>{const v=(rw&&rw.values)||[],a=[];for(let i=0;i<L;i++)a.push(fv(v[i]));return a};
+  return {headers:get(api[0]),rows:api.slice(1).map(get).filter(r=>r.some(x=>x))};
+}
+function applyStrikes(rows,api){
+  if(!api)return null;
+  const hs=new Set(),h0=(api[0]&&api[0].values)||[];
+  for(let i=CFG.CLOSED_FROM;i<=CFG.COL.regionTo;i++)if(cellSegs(h0[i]))hs.add(i);   // dòng 1 = tiêu đề: cột nào gạch ngang = khu vực đã đóng
+  const C=CFG.COL,fv=c=>c&&c.formattedValue!=null?String(c.formattedValue).trim():'';
+  const q=new Map();
+  api.forEach((rw,i)=>{if(!i)return;const v=rw.values||[],k=fv(v[C.name])+'\u0001'+fv(v[C.image]);if(!q.has(k))q.set(k,[]);q.get(k).push(v)});
+  rows.forEach(r=>{                                   // ghép dòng theo (cột A + cột B), theo thứ tự xuất hiện
+    const l=q.get(r[C.name]+'\u0001'+r[C.image]);if(!l||!l.length)return;
+    const v=l.shift(),st={};
+    for(let i=C.regionFrom;i<=C.regionTo;i++){const sg=cellSegs(v[i]);if(sg)st[i]=sg}
+    r.strike=st;
+  });
+  return hs;
+}
+
+/* ================= DỮ LIỆU ================= */
+let H=[],ROWS=[],ALLROWS=[],REGIONS=[],state={page:1,per:CFG.PER_PAGE};
+let HDR_STRIKE=null;   // tập chỉ số cột khu vực có TIÊU ĐỀ bị gạch ngang trong Sheet (null = chưa đọc được -> dùng CFG.CLOSED_REGIONS)
+const F={}; // giá trị bộ lọc
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+
+/* Ô khu vực: ghi "Removed" (một mình, hoặc kèm tên: "Юбилей Removed", "Tên (Removed)", "Tên | Removed").
+   - chỉ ghi Removed  => dùng tên ở cột A, gạch ngang + xám
+   - kèm tên          => hiện tên đó, gạch ngang + xám */
+const RM_RE=new RegExp('(^|[^\\p{L}\\p{N}])(?:'+CFG.REMOVED_WORDS.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\p{L}\\p{N}])','giu');
+function parseReg(v,name){
+  v=String(v||'').trim();
+  if(!v)return {text:'',removed:false};
+  let removed=false;
+  let t=v.replace(RM_RE,(m,pre)=>{removed=true;return pre});
+  if(removed){
+    t=t.replace(/\(\s*\)|\[\s*\]/g,'').replace(/^[\s|;,:\-–—]+|[\s|;,:\-–—]+$/g,'').trim();
+    if(!t){ return {text:name||'',disp:v,removed:true}; }
+  }
+  return {text:t,removed};
+}
+/* ===== Chữ GẠCH NGANG ở cột khu vực (J–V) =====
+   Nguồn 1: định dạng gạch ngang thật trong Google Sheets (đọc qua Sheets API, cần CFG.API_KEY) -> r.strike[cột] = các đoạn {t,s}
+   Nguồn 2: chữ gạch ngang kiểu Unicode (ký tự + U+0336 / U+0335) dán thẳng vào ô */
+function normSegs(a){
+  const o=[];
+  a.forEach(x=>{if(!x.t)return;const l=o[o.length-1];if(l&&l.s===x.s)l.t+=x.t;else o.push({t:x.t,s:x.s})});
+  if(!o.length)return null;
+  o[0].t=o[0].t.replace(/^\s+/,'');o[o.length-1].t=o[o.length-1].t.replace(/\s+$/,'');
+  const r=o.filter(x=>x.t);
+  return r.some(x=>x.s)?r:null;
+}
+function uniSegs(v){
+  const a=[];
+  for(const ch of [...v]){
+    if(ch==='\u0335'||ch==='\u0336'){if(a.length)a[a.length-1].s=true;continue}
+    a.push({t:ch,s:false});
+  }
+  return {t:a.map(x=>x.t).join(''),sg:normSegs(a)};
+}
+function regCell(r,i){
+  let v=String(r[i]||''),sg=(r.strike&&r.strike[i])||null;
+  if(/[\u0335\u0336]/.test(v)){const u=uniSegs(v);v=u.t;if(!sg)sg=u.sg}
+  return {v,sg};
+}
+const segHTML=sg=>sg.map(x=>x.s?`<s>${esc(x.t)}</s>`:esc(x.t)).join('');
+const regHTML=(r,i)=>{const sg=r.segs&&r.segs[i];return sg?segHTML(sg):esc((r.disp&&r.disp[i])||r.reg[i])};
+
+/* Ngày ra mắt (_REG_DATE) + số hiệu vũ khí (WeaponIndex) của 1 dòng: theo CFG.RELEASE_ORDER, khu vực đầu tiên
+   nhận ra vũ khí (BF005 theo mã cột B, hoặc tên ở ô khu vực) và có ngày. Trả về {date, idx}. */
+let REL_IDX=null;
+function releaseOf(raw){
+  const d=AUTO_DATA,none={idx:0};if(!d||!d.regions)return none;
+  const N=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'');
+  if(!REL_IDX){REL_IDX={};for(const r of Object.keys(d.regions||{})){const m=REL_IDX[r]=new Map();for(const [k,ns] of Object.entries(d.regions[r]))for(const n of ns){const z=N(n);if(z){if(!m.has(z))m.set(z,[]);m.get(z).push(k)}}}}
+  const codes=String(raw[CFG.COL.image]||'').split(/[,;\n|]+/).map(t=>t.trim().replace(/^.*?(?:BUYWEAPON_INFO_|BigItemIcon_)/i,'').toLowerCase()).filter(Boolean);
+  const order=(CFG.RELEASE_ORDER||[]).concat(Object.keys(d.regions).filter(r=>!(CFG.RELEASE_ORDER||[]).includes(r)));
+  // 1) mã hình cột B (BigIconName) → WeaponIndex, 2) không có thì dò theo tên trong cột khu vực
+  for(const pass of [0,1])for(const r of order){
+    const regs=d.regions[r]||{},ic=(d.icon&&d.icon[r])||{};
+    let ks=[];
+    if(!pass)ks=codes.flatMap(c=>ic[c]||ic[c.replace(/_nm$/,'')]||[]);
+    else{const ci=H.findIndex(h=>String(h||'').trim().toLowerCase()===r.toLowerCase());if(ci>=0){const v=N(String(raw[ci]||'').replace(/[\u0335\u0336]/g,''));if(v&&REL_IDX[r])ks=REL_IDX[r].get(v)||[]}}
+    ks=ks.filter(k=>regs[k]&&+k>0);
+    if(ks.length)return {idx:Math.min(...ks.map(Number))};
+  }
+  return none;
+}
+function sortRows(list){
+  const big=1e9,V=r=>r.members?Math.min(...r.members.map(x=>(x.row.rel&&x.row.rel.idx)||big)):((r.rel&&r.rel.idx)||big);
+  if(!CFG.SORT_BY_INDEX)return list;   // mặc định: giữ đúng thứ tự trong Google Sheet
+  return list.slice().sort((a,b)=>(V(a)-V(b))||(a.ord-b.ord));   // giống zaiqaq: số hiệu vũ khí (WeaponIndex) nhỏ trước; không tìm được số hiệu => cuối, giữ thứ tự Sheet
+}
+function build(headers,rows){
+  H=headers;
+  const C=CFG.COL;
+  REGIONS=[];
+  for(let i=C.regionFrom;i<=C.regionTo&&i<headers.length;i++) {
+    let raw=headers[i]||('Region '+(i-C.regionFrom+1));
+    const uni=/[\u0335\u0336]/.test(raw);if(uni)raw=uniSegs(raw).t;      // tiêu đề gạch ngang kiểu Unicode
+    const ph=parseReg(raw,'');
+    const name=ph.removed?(ph.text||raw):raw;
+    const byList=CFG.CLOSED_REGIONS.some(w=>w.toLowerCase()===name.trim().toLowerCase());
+    // đóng cửa = tiêu đề cột bị gạch ngang trong Sheet (nếu đọc được), hoặc ghi "Removed"; chưa đọc được định dạng thì dùng danh sách CLOSED_REGIONS
+    REGIONS.push({idx:i,name,closed:ph.removed||uni||(HDR_STRIKE?HDR_STRIKE.has(i):byList)});
+  }
+  ROWS=rows.filter(r=>r[C.name]||r[C.image]).map(r=>({
+    raw:r,
+    name:r[C.name],
+    // ô cột B: mã hình => tìm ảnh; câu ghi chú (có dấu cách, KHÔNG có chữ BUYWEAPON_INFO) (vd "This weapon does not exist in CrossFire.") => chỉ hiện sau System Name
+    ...(x=>({imgs:x,img:x[0]||''}))((r[C.image]||'').split(/[,;\n|]+/).map(t=>t.trim()).filter(t=>t&&!(/\s/.test(t)&&!/BUYWEAPON_INFO|BigItemIcon/i.test(t)))),
+    single:(CFG.SINGLE_IMAGE_BASE||[]).some(n=>n.trim().toLowerCase()===String(r[C.e]||'').trim().toLowerCase())||(s=>(CFG.SINGLE_IMAGE||[]).some(n=>s.includes(n.trim().toLowerCase())))([String(r[C.name]||'').trim().toLowerCase(),...String(r[C.image]||'').split(/[,;\n|]+/).map(t=>t.trim().replace(/^.*?(?:BUYWEAPON_INFO_|BigItemIcon_)/i,'').toLowerCase())]),
+    note:(r[C.image]||'').split(/[;\n|]+/).map(t=>t.trim()).filter(t=>/\s/.test(t)&&!/BUYWEAPON_INFO|BigItemIcon/i.test(t)).join(' '),
+    scope:scopeOf(r,(r[C.image]||'').split(/[,;\n|]+/).map(t=>t.trim()).filter(t=>t&&!(/\s/.test(t)&&!/BUYWEAPON_INFO|BigItemIcon/i.test(t)))),
+    badges:(r[C.badges]||'').split(/[,;\n|]+/).map(x=>x.trim()).filter(Boolean),
+    ...(rc=>{
+      const p=rc.map(c=>parseReg(c.v,r[C.name]));
+      const segs=rc.map((c,k)=>c.sg&&c.sg.map(x=>x.t).join('')===p[k].text?c.sg:null);   // chỉ dùng khi chữ khớp hoàn toàn
+      return {reg:p.map(x=>x.text),disp:p.map(x=>x.disp),segs,
+        rm:p.map((x,k)=>x.removed||(REGIONS[k].closed&&!!x.text)||!!(segs[k]&&segs[k].every(z=>z.s)))};   // gạch ngang toàn ô => xám + gạch
+    })(REGIONS.map(g=>regCell(r,g.idx)))
+  }));
+  ALLROWS=ROWS;
+  ROWS.forEach((r,i)=>{r.ord=i;r.rel=releaseOf(r.raw)});
+  ROWS=mergeGroups(ROWS);
+}
+
+/* Gộp nhiều dòng (Default / Silencer / Scope ...) thành 1 thẻ có nút bấm, theo GROUP_RULES */
+function mergeGroups(rows){
+  const rules=CFG.GROUP_RULES||[];
+  if(!rules.length)return rows;
+  const buckets=new Map(),info=new Map();
+  rows.forEach(r=>{
+    if(!r.img)return;
+    const base=normBase(r.img);
+    for(let ri=0;ri<rules.length;ri++){
+      const T=rules[ri].tokens;
+      let bi=-1,len=-1;
+      T.forEach((t,j)=>{if(t&&base.includes(t)&&t.length>len){bi=j;len=t.length}});
+      if(bi<0){bi=T.indexOf('');if(bi<0)continue}
+      const stem=T[bi]?base.replace(T[bi],''):base;
+      const key=ri+'|'+stem.toLowerCase();
+      if(!buckets.has(key))buckets.set(key,new Map());
+      const bk=buckets.get(key);
+      if(!bk.has(bi)){bk.set(bi,{row:r,bi,base,ri});info.set(r,key)}
+      return;
+    }
+  });
+  const out=[],done=new Set();
+  rows.forEach(r=>{
+    const key=info.get(r);
+    if(!key){out.push(r);return}
+    const bk=buckets.get(key);
+    if(bk.size<2){out.push(r);return}
+    if(done.has(key))return;
+    done.add(key);
+    const ms=[...bk.values()].sort((a,b)=>a.bi-b.bi).map(m=>({row:m.row,base:m.base,label:rules[m.ri].labels[m.bi]||('#'+(m.bi+1))}));
+    out.push({...ms[0].row,members:ms});
+  });
+  return out;
+}
+
+/* ================= HÌNH ẢNH ================= */
+function imgDirs(row){
+  const hint=row&&row.raw?[row.raw[CFG.COL.c],row.raw[CFG.COL.d]].map(x=>(x||'').trim()).filter(Boolean):[];
+  const clean=x=>x.replace(/[\/]+$/,'');
+  const sub=[...hint,...CFG.IMG_SUBDIRS].map(clean).filter(Boolean).map(d=>CFG.IMG_DIR+d+'/');
+  const first=hint.length?sub.slice(0,hint.length):[];
+  return [...new Set([...first,CFG.IMG_DIR,...sub])];
+}
+function weaponSrcList(v,row){
+  if(!v) return [];
+  let n=v.split(/[\/]/).pop().trim();
+  const m=n.match(/\.(png|jpg|jpeg|webp)$/i);
+  const ext=m?m[0]:'';
+  let base=ext?n.slice(0,-ext.length):n;
+  /* tiền tố hình: BUYWEAPON_INFO_ hoặc BigItemIcon_ (vd C4_Season1_Classic chỉ có BigItemIcon_C4_Season1_Classic.PNG) => thử cả 2, tiền tố ghi trong Sheet trước */
+  const bare=base.replace(/^(BUYWEAPON_INFO_|BigItemIcon_)/i,''),isBI=/^BigItemIcon_/i.test(base);
+  const bases=isBI?['BigItemIcon_'+bare,CFG.IMG_PREFIX+'_'+bare]:[CFG.IMG_PREFIX+'_'+bare,'BigItemIcon_'+bare];
+  const exts=[...new Set(ext?[ext,'.PNG','.png']:['.PNG','.png','.jpg'])];
+  return bases.flatMap(bb=>imgDirs(row).flatMap(d=>exts.map(e=>d+bb+e)));
+}
+const cardBadges=list=>(list||[]).filter(b=>!(CFG.BADGE_POPUP_ONLY||[]).some(x=>x.toLowerCase()===String(b).trim().toLowerCase()));   // bỏ thẻ chỉ-dành-cho-popup
+function badgeSrcList(v){
+  let n=v.split(/[\\/]/).pop().replace(/\.(png|jpg|jpeg|webp)$/i,'').trim();
+  n=n.replace(/^tag_/i,'');
+  n=(CFG.BADGE_ALIAS||{})[n.toLowerCase()]||n;
+  return ['.PNG','.png'].flatMap(e=>[CFG.BADGE_DIR+'tag_'+n+e,CFG.BADGE_DIR+'tag_'+n.toLowerCase()+e,CFG.BADGE_DIR+n+e]);   // thêm: file không có tiền tố tag_ (vd RankMatch.PNG)
+}
+function fallbackImg(img){
+  const list=JSON.parse(img.dataset.alts||'[]');
+  const next=list.shift();
+  if(next){img.dataset.alts=JSON.stringify(list);img.src=next}
+  else{
+    if(img.classList.contains('w')){const d=document.createElement('div');d.className='noimg';d.textContent='(no image)';img.replaceWith(d)}
+    else img.remove();
+  }
+}
+window.__fb=fallbackImg;
+/* ===== Khớp tên file KHÔNG phân biệt hoa/thường (Cloudflare phân biệt, Windows thì không) =====
+   manifest.json do build-manifest.js tự tạo khi Cloudflare build: { "đường/dẫn/viết/thường": "Đường/Dẫn/Thật" } */
+let MAN={};
+const FIXU=u=>{try{const k=decodeURIComponent(u).toLowerCase();return MAN[k]||u}catch(e){return u}};
+const FIXL=l=>[...new Set(l.map(FIXU))];
+async function loadManifest(){try{const r=await fetch('../weapon/manifest.json?_='+Date.now());if(r.ok){const m=await r.json();MAN=Object.fromEntries(Object.entries(m).map(([k,v])=>['../weapon/'+k,'../weapon/'+v]))}}catch(e){}}   // trang C4 dùng manifest của /weapon/
+/* tên file khác mã cột B chỉ ở dấu '-' / '_' (vd mã GRENADE-QT_NoMark, file GRENADE_QT_NoMark.PNG) => thử thêm bản đổi dấu, sau cùng */
+function dashAlts(list){
+  const out=[];
+  list.forEach(u=>{const i=u.lastIndexOf('/')+1,dir=u.slice(0,i),f=u.slice(i),m=f.match(/^(BUYWEAPON_INFO_|BigItemIcon_)?(.*)$/i);
+    [m[2].replace(/-/g,'_'),m[2].replace(/_/g,'-')].forEach(x=>{const v=dir+(m[1]||'')+x;if(v!==u&&!list.includes(v)&&!out.includes(v))out.push(v)})});
+  return out;
+}
+function imgTag(list,cls,alt){
+  if(!list.length) return '';
+  const [first,...rest]=FIXL(list.concat(dashAlts(list)));
+  return `<img class="${cls}" src="${esc(first)}" alt="${esc(alt)}" loading="lazy" data-alts='${esc(JSON.stringify(rest))}' onerror="__fb(this)">`;
+}
+
+/* ================= NÚT ĐỔI HÌNH (theo ô cột B) ================= */
+function normBase(v){
+  let n=v.split(/[\\/]/).pop().trim().replace(/\.(png|jpg|jpeg|webp)$/i,'');
+  if(!n.toUpperCase().startsWith(CFG.IMG_PREFIX)&&!/^BigItemIcon_/i.test(n)) n=CFG.IMG_PREFIX+'_'+n;
+  return n;
+}
+// Steyr TMP có 3-4 mã ở cột B: theo thứ tự trái -> phải: Normal, Dual, Mutation[, Charged] (3 mã mà mã thứ 3 là AWM/Charge => Normal, Dual, Charged)
+function tmpLabels(name,bases){
+  if(bases.length>1&&bases.every(b=>/ak47_buster/i.test(b)))return bases.map(b=>/_(chg|change|changemode)(_|$)/i.test(b)?'Change':'Normal');   // AK47-Buster (mọi bản): mã thường = Normal, mã có _Chg / _Change = Change
+  if(bases.length>1&&bases.every(b=>/smoke_divide/i.test(b)))return bases.map(b=>/_(changemode|chg)$/i.test(b)?'Unstacked':'Stacked');   // Smoke Grenade-Divide: Smoke_Divide = Stacked, _ChangeMode = Unstacked
+  if(bases.length>1&&bases.every(b=>/wallsmoke/i.test(b)))return bases.map(b=>/_(chg|changemode)$/i.test(b)?'Vertical':'Horizontal');   // Wall Smoke Grenade: WallSmoke = Horizontal, WallSmoke_Chg = Vertical
+  if(bases.length>1&&bases.every(b=>/(^|_)sohg/i.test(b)))return bases.map(b=>/_(changemode|chg)$/i.test(b)?'Unstacked':'Stacked');   // SOHG: mã thường = Stacked, mã _ChangeMode / _Chg = Unstacked
+  if(bases.length>1&&bases.some(b=>/astronaut$/i.test(b))&&!/raging\s*bull/i.test(name||''))return bases.map(b=>/astronaut$/i.test(b)?'Astronaut':'Default');   // mã đuôi _Astronaut (vd Grenade_Freeze_Astronaut) = Astronaut, mã còn lại = Default
+  if(bases.length>1&&bases.every(b=>/\d+(st|nd|rd|th)anniversary$/i.test(b)))return bases.map(b=>b.match(/(\d+(?:st|nd|rd|th))anniversary$/i)[1].toLowerCase());   // Grenade-Anniversary: ..._2ndAnniversary, _6thAnniversary, _7thAnniversary => 2nd, 6th, 7th (theo thứ tự cột B)
+  if(bases.length>1&&bases.every(b=>/guanxiaoyu(bl|gr)$/i.test(b)))return bases.map(b=>/bl$/i.test(b)?'Black List':'Global Risk');   // Umbrella-Guan Xiaoyu: ...BL = Black List, ...GR = Global Risk
+  if(/plasma\s*knife/i.test(name||'')&&bases.length===2)return ['PVP','PVE'];   // Plasma Knife (2 mã): PVP, PVE theo thứ tự cột B
+  if(bases.length===2&&/gatlinggun1$/i.test(bases[0])&&/gatlinggun2$/i.test(bases[1]))return ['Green','Purple'];   // Gatling Gun-Halloween: GatlingGun1 = Green, GatlingGun2 = Purple
+  if(/raging\s*bull/i.test(name||'')&&/judge?ment/i.test(name||'')&&bases.length===2&&bases.some(b=>/_pve/i.test(b)))return bases.map(b=>/_pve/i.test(b)?'PVE':'PVP');   // Raging Bull-Judgement (kể cả Infested Level 1-3 có đuôi _LV): mã có _PVE = PVE, còn lại = PVP
+  if(bases.length>1&&bases.every(b=>/_lv(\d+|max)$/i.test(b)))return bases.map((_,k)=>'Level '+(k+1));   // mã đuôi _Lv1, _Lv2, _Lv3, _LvMax (vd KnockbackHammer) => Level 1 - 4 theo thứ tự cột B
+  if(/invisible\s*assassin\s*sword/i.test(name||'')&&/master\s*hunter/i.test(name||'')&&bases.length===2)return ['Default','Phantom'];   // Invisible Assassin Sword-Master Hunter (2 mã): Default, Phantom theo thứ tự cột B
+  if(/hyperion\s*gauntlet/i.test(name||'')&&bases.length===2)return ['Normal','PVE Charged'];   // Hyperion Gauntlet (2 mã): Normal, PVE Charged theo thứ tự cột B
+  if(/card/i.test(name||'')&&/mercenary\s*forces/i.test(name||'')&&bases.length>1){   // Card-Mercenary Forces: theo thứ tự mã ở cột B
+    const N=['A Min','An Qi Er','Fei','Mo'];return bases.map((_,k)=>N[k]||('#'+(k+1)));
+  }
+  if(bases.some(b=>/card_rm_.*_(platinum|master|pog)$/i.test(b))){   // Card Rank Match (vd Card_RM_TD_S31_Platinum / _Master / _POG): theo đuôi mã
+    const N={platinum:'Platinum',master:'Master',pog:'Path of Glory'};
+    return bases.map((b,k)=>{const m=b.match(/_([a-z]+)$/i);return (m&&N[m[1].toLowerCase()])||('#'+(k+1))});
+  }
+  if(bases.some(b=>/card_heartshot_\d+$/i.test(b))){   // Card HeartShot: số cuối mã => tên nhân vật
+    const N={1:'Lan Xier',2:'Qingya',3:'Wu Mengmeng',5:'Esports Yun'};
+    return bases.map((b,k)=>{const m=b.match(/_(\d+)$/);return (m&&N[m[1]])||('#'+(k+1))});
+  }
+  if(/rank\s*match/i.test(name||'')&&bases.length>1)return bases.map((_,k)=>'Level '+(k+1));   // tên có "Rank Match" + nhiều mã (vd BTFknife_White, _Platinum, _Purple, _Rainbow) => Level 1, 2, 3...
+  if(bases.some(b=>/rsh12_infection_rm|bcaxe_rm_/i.test(b))&&bases.length>1)return bases.map((_,k)=>'Level '+(k+1));   // RSh-12 Infection RM (Level 1-4), BCAxe_RM_... (Level 1-6): theo thứ tự mã ở cột B
+  if(/raging\s*bull/i.test(name||'')&&bases.length===2){   // Raging Bull theo thứ tự mã ở cột B
+    if(/judgement|judgment/i.test(name))return ['PVP','PVE'];
+    if(/stimulator/i.test(name))return ['Default','Astronaut'];
+  }
+  if(/vepr-?\s*12/i.test(name||'')&&/rampage/i.test(name||'')&&bases.length>=2&&bases.length<=3)   // Vepr-12 Rampage: mã thường = PVP, có _PvE = PVE, có _Slug = PVE Slug (không phụ thuộc thứ tự)
+    return bases.map(b=>/_slug/i.test(b)?'PVE Slug':/_pve/i.test(b)?'PVE':'PVP');
+  if(/\baa-?12\b/i.test(name||'')&&!bases.some(b=>/_slug$/i.test(b))){   // AA-12 có mã _Slug (vd AA12_IronBeast + AA12_IronBeast_Slug) => để luật Slug xử lý: Normal, Slug   // AA-12 theo thứ tự mã ở cột B: 3 mã = PVP, PVE, Change Mode | 2 mã = PVP, PVE
+    if(bases.length===3)return ['PVP','PVE','Change Mode'];
+    if(bases.length===2)return ['PVP','PVE'];
+  }
+  if(/gatling\s*gun/i.test(name||'')&&/wild\s*shot/i.test(name)&&bases.length===2)return ['Normal','PVE Charged'];   // Gatling Gun-Wild Shot (2 mã): Normal, PVE Charged
+  if(/\bp90\b/i.test(name||'')){   // P90-Frenzy (2 mã): PVP, PVE | P90-Wild Shot (4 mã): PVP, PVP Dual, PVE, PVE Charged
+    if(/frenzy/i.test(name)&&bases.length===2)return ['PVP','PVE'];
+    if(/wild\s*shot/i.test(name)&&bases.length===4)return ['PVP','PVP Dual','PVE','PVE Charged'];
+  }
+  if(!/\btmp\b/i.test(name||'')||bases.length<3||bases.length>4)return null;
+  if(bases.length===4)return ['Normal','Dual','Mutation','Charged'];
+  return ['Normal','Dual',/AWM|Charge/i.test(bases[2])?'Charged':'Mutation'];
+}
+function variantInfo(r){
+  if(r.single) return null;   // SINGLE_IMAGE: không có nút
+  if(r.members) return {bases:r.members.map(m=>m.base),labels:r.members.map(m=>m.label),rows:r.members.map(m=>m.row)};
+  if(!r.imgs||r.imgs.length<2) return null;
+  const bases=r.imgs.map(normBase);
+  const tl=tmpLabels(r.name,bases); if(tl)return {bases,labels:tl};
+  const has=(ru,b)=>ru.tokens.some(t=>t&&b.includes(t));
+  const rule=CFG.VARIANT_RULES.find(ru=>(!ru.match||bases.some(b=>b.toLowerCase().includes(ru.match.toLowerCase())))&&bases.some(b=>has(ru,b)));   // luật đứng trước được ưu tiên
+  const labels=bases.map((b,k)=>{
+    if(rule){
+      let bi=-1,len=-1;
+      rule.tokens.forEach((t,j)=>{if(t&&b.includes(t)&&t.length>len){bi=j;len=t.length}});
+      if(bi<0)bi=rule.tokens.indexOf('');
+      if(bi>=0&&rule.labels[bi])return rule.labels[bi];
+    }
+    return CFG.DEFAULT_LABELS[k]||('#'+(k+1));
+  });
+  return {bases,labels};
+}
+const allRemoved=row=>{const a=row.reg.map((v,i)=>v?row.rm[i]:null).filter(x=>x!==null);return a.length>0&&a.every(Boolean)};   // mọi khu vực có dữ liệu đều Removed
+const removedIn=row=>{const g=F.region==null?-1:F.region;return g>=0?!!row.rm[g]:allRemoved(row)};
+function titleOf(row){
+  return row.name;   // luôn hiện Weapon Name (cột A), dù chọn khu vực nào
+}
+function titleHTML(row){
+  return esc(row.name);
+}
+function buildEntries(list){
+  const mrules=CFG.VARIANT_RULES.map((ru,ri)=>({ru,ri})).filter(x=>x.ru.merge);
+  const byKey=new Map(),of=new Map();
+  // gộp theo tên (CFG.NAME_MERGE): "Umbrella-Guan Xiaoyu (Black List)" + "(Global Risk)" => 1 thẻ 2 nút
+  const NM=(CFG.NAME_MERGE||[]).map(x=>x.trim().toLowerCase());
+  if(NM.length)list.forEach(row=>{
+    const m=String(row.name||'').match(/^(.*?\S)\s*\(([^()]+)\)\s*$/);if(!m||!NM.includes(m[1].toLowerCase()))return;
+    const key='name|'+m[1].toLowerCase();let g=byKey.get(key);
+    if(!g){g={ru:{labels:[],tokens:[]},stem:key,title:m[1],members:[]};byKey.set(key,g)}
+    g.ru.labels.push(m[2].trim());g.ru.tokens.push(m[2].trim());g.members.push({row,j:g.ru.labels.length-1});of.set(row,g);
+  });
+  list.forEach(row=>{
+    if(!row.img||of.has(row))return;
+    const base=normBase(row.img);
+    for(const {ru,ri} of mrules){
+      let j=-1,len=-1;
+      ru.tokens.forEach((t,k)=>{if(t&&base.includes(t)&&t.length>len){j=k;len=t.length}});
+      if(j<0)continue;
+      const stem=base.replace(ru.tokens[j],'').toLowerCase(),key=ri+'|'+stem;
+      let g=byKey.get(key);
+      if(!g){g={ru,stem,members:[]};byKey.set(key,g)}
+      if(g.members.some(m=>m.j===j))return;          // dòng trùng: để riêng
+      g.members.push({row,j});of.set(row,g);
+      return;
+    }
+  });
+  // dòng mặc định (không chứa token) ghép vào nhóm cùng "stem"
+  const defs=new Map();
+  byKey.forEach(g=>{const e=g.ru.tokens.indexOf('');if(e>=0){if(!defs.has(g.stem))defs.set(g.stem,[]);defs.get(g.stem).push(g)}});
+  list.forEach(row=>{
+    if(of.has(row)||!row.img)return;
+    const gs=defs.get(normBase(row.img).toLowerCase());if(!gs)return;
+    const g=gs.find(x=>{const e=x.ru.tokens.indexOf('');return !x.members.some(m=>m.j===e)});
+    if(!g)return;
+    g.members.push({row,j:g.ru.tokens.indexOf('')});of.set(row,g);
+  });
+  const out=[],done=new Set();
+  list.forEach(row=>{
+    const g=of.get(row);
+    if(!g||g.members.length<2){out.push({row});return}
+    if(done.has(g))return;done.add(g);
+    const m=g.members.slice().sort((a,b)=>a.j-b.j);
+    out.push({row:m[0].row,members:m,ru:g.ru,title:g.title});
+  });
+  return out;
+}
+$('grid').addEventListener('click',e=>{
+  const sb=e.target.closest('.scopebtn');
+  if(sb){if(sb.dataset.s)openScope(JSON.parse(sb.dataset.s),sb.dataset.l?JSON.parse(sb.dataset.l):null);return}
+  if(e.target.closest('.tgl')&&!e.target.closest('.tgl button'))return;
+  const b=e.target.closest('.tgl button');
+  if(!b){                                              // bấm vào thẻ => mở popup
+    const card=e.target.closest('.item');if(!card)return;
+    const on=card.querySelector('.tgl button.on');
+    openPop(card,on?+on.dataset.j:0);return;
+  }
+  const it=b.closest('.item');
+  if(it._g){                                           // khung gộp nhiều dòng
+    const m=it._g.members[+b.dataset.j];if(!m)return;
+    const row=m.row,title=titleOf(row);
+    it.dataset.i=ROWS.indexOf(row);it.classList.toggle('rm',removedIn(row));
+    it.querySelector('.pic').innerHTML=(imgTag(weaponSrcList(row.img,row),'w',title)||'<div class="noimg">(no image)</div>')+scopeBtn(row);
+    it.querySelector('.name>span').innerHTML=it._g.title?esc(it._g.title):titleHTML(row);
+    it.querySelector('.badges').innerHTML=cardBadges(row.badges).map(x=>imgTag(badgeSrcList(x),'b',x)).join('');
+    it.querySelectorAll('.tgl button').forEach(x=>x.classList.toggle('on',x===b));
+    fillScopes(it);
+    return;
+  }
+  const img=it.querySelector('img.w');
+  const vi=variantInfo(ROWS[+it.dataset.i]);
+  if(!vi||!img)return;
+  const list=FIXL(weaponSrcList(vi.bases[+b.dataset.j],ROWS[+it.dataset.i]));
+  img.dataset.alts=JSON.stringify(list.slice(1));
+  img.src=list[0];
+  it.querySelectorAll('.tgl button').forEach(x=>x.classList.toggle('on',x===b));
+});
+
+/* ================= BỘ LỌC ================= */
+// Nhóm 1: C → D → E (TYPE/CATEGORIZED/WEAPON LIST) ; SCOPE (F) ; Nhóm 2: G → H → I (CLASS/CLASS/SPECIAL) ; Badges (J) ; Khu vực (K–W)
+const GROUPS=[
+  {key:'g1',cols:[CFG.COL.c,CFG.COL.d,CFG.COL.e]},
+  {key:'g2',cols:[CFG.COL.f,CFG.COL.g,CFG.COL.h]}
+];
+function uniq(arr){return [...new Set(arr.filter(Boolean))]}
+
+function optionsFor(gi,level){
+  const g=GROUPS[gi];
+  let rows=ALLROWS;
+  for(let l=0;l<level;l++){const v=F[g.key+l];if(v)rows=rows.filter(r=>r.raw[g.cols[l]]===v)}
+  return uniq(rows.map(r=>r.raw[g.cols[level]]));
+}
+function fillSelect(sel,label,opts,cur){
+  sel.innerHTML=`<option value="">${esc(label)} </option>`+opts.map(o=>`<option value="${esc(o)}"${o===cur?' selected':''}>${esc(o)}</option>`).join('');
+}
+/* ===== Ô tìm kiếm thay cho danh sách WEAPON LIST: gõ nhiều từ khoá (không phân biệt hoa/thường, dấu, khoảng trắng/gạch) =====
+   Gõ tới đâu lọc lưới tới đó; bấm 1 gợi ý (hoặc ↑↓ + Enter) để chọn chính xác tên đó; dấu × để xoá. */
+const cbl=$('cbl');let cbOwner=null,cbPick=null,cbShown=[];
+const nz=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase();
+const cp=x=>nz(x).replace(/[\s\-_.]+/g,'');
+function kwMatch(text,kw){
+  const n=nz(text),c=cp(text);
+  return nz(kw).split(/\s+/).filter(Boolean).every(w=>n.includes(w)||c.includes(cp(w)));
+}
+const cbHide=()=>{cbl.style.display='none';cbOwner=null};
+addEventListener('scroll',e=>{if(cbOwner&&e.target!==cbl)cbHide()},true);
+addEventListener('resize',cbHide);
+cbl.addEventListener('mousedown',e=>{
+  e.preventDefault();
+  const d=e.target.closest('[data-i]');
+  if(d&&cbPick)cbPick(cbShown[+d.dataset.i]);
+});
+function makeCombo(gi,g,lv,col){
+  const key=g.key+lv,wrap=document.createElement('div');
+  wrap.className='cb';
+  wrap.innerHTML='<input type="text" autocomplete="off" spellcheck="false"><span class="cbx" title="Xoá">×</span>';
+  const inp=wrap.firstChild,clr=wrap.lastChild;inp.id=key;
+  let opts=[],act=-1;
+  const sync=()=>{inp.value=F[key]||F[key+'kw']||'';wrap.classList.toggle('has',!!inp.value)};
+  const pick=v=>{F[key]=v;F[key+'kw']='';sync();cbHide();refreshCascade();state.page=1;render()};
+  const show=()=>{
+    const q=F[key]?'':inp.value;                         // đã chọn sẵn 1 tên -> hiện đủ danh sách
+    cbShown=opts.filter(o=>!q.trim()||kwMatch(o,q));act=-1;
+    cbOwner=inp;cbPick=pick;
+    const r=inp.getBoundingClientRect();
+    cbl.style.left=r.left+'px';cbl.style.top=(r.bottom+2)+'px';cbl.style.minWidth=Math.max(r.width,220)+'px';
+    cbl.innerHTML=cbShown.length
+      ?cbShown.slice(0,300).map((o,i)=>`<div data-i="${i}">${esc(o)}</div>`).join('')+(cbShown.length>300?`<div class="none">… còn ${cbShown.length-300} kết quả, gõ thêm để thu hẹp</div>`:'')
+      :'<div class="none">Không có kết quả</div>';
+    cbl.style.display='block';
+  };
+  const mark=()=>{[...cbl.querySelectorAll('[data-i]')].forEach((d,i)=>d.classList.toggle('act',i===act));const a=cbl.querySelector('.act');if(a)a.scrollIntoView({block:'nearest'})};
+  inp.addEventListener('focus',()=>{show();inp.select()});
+  inp.addEventListener('blur',()=>{if(cbOwner===inp)cbHide()});
+  inp.addEventListener('input',()=>{F[key]='';F[key+'kw']=inp.value.trim();wrap.classList.toggle('has',!!inp.value);show();state.page=1;render()});
+  inp.addEventListener('keydown',e=>{
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+      e.preventDefault();if(cbOwner!==inp)show();
+      const n=Math.min(cbShown.length,300);if(!n)return;
+      act=e.key==='ArrowDown'?(act+1)%n:(act<=0?n-1:act-1);mark();
+    }else if(e.key==='Enter'){
+      e.preventDefault();
+      if(act>=0&&cbShown[act]!=null)pick(cbShown[act]);
+      else if(cbShown.length===1&&cbOwner===inp)pick(cbShown[0]);
+      else cbHide();
+    }else if(e.key==='Escape')cbHide();
+  });
+  clr.addEventListener('mousedown',e=>{e.preventDefault();F[key]='';F[key+'kw']='';sync();cbHide();refreshCascade();state.page=1;render()});
+  inp._refresh=()=>{
+    inp.placeholder=H[col]||('Col '+(col+1));
+    opts=optionsFor(gi,lv);
+    if(F[key]&&!opts.includes(F[key]))F[key]='';
+    sync();
+  };
+  return wrap;
+}
+/* ================= MENU XỔ NHIỀU CẤP (TYPE · CLASS · SPECIAL) =================
+   Mỗi nút = 1 menu; rê chuột vào mục có ▶ thì cấp con mở bên cạnh; bấm mục nào lọc theo mục đó. */
+const MENUS=[];
+const closeMenus=()=>MENUS.forEach(m=>m.el.classList.remove('on'));
+const tok=v=>String(v||'').split(/[\n\r;|]+/).map(x=>x.trim()).filter(Boolean);   // 1 ô có thể chứa nhiều giá trị (xuống dòng)
+function kwHas(text,key){                                                          // ô có chứa từ khoá (không phân biệt hoa/thường, dấu)
+  let t=nz(text),k=nz(key);
+  if(!/^non/.test(k))t=t.split('non-'+k).join(' ').split('non '+k).join(' ');      // "VVIP" không khớp "NON-VVIP"
+  return t.includes(k);
+}
+function makeFly(rootNodes,labelFn,onPick){
+  const el=document.createElement('div');el.className='tm';
+  el.innerHTML='<div class="p1"></div><div class="p2"></div><div class="p3"></div>';
+  document.body.appendChild(el);
+  const P=[1,2,3].map(n=>el.querySelector('.p'+n));
+  const btn=document.createElement('div');btn.className='tsel';btn.textContent=labelFn();
+  MENUS.push({el});
+  function show(d,nodes,parent,anchor){
+    if(d>2)return;
+    for(let i=d;i<3;i++){P[i].style.display='none';P[i].innerHTML='';P[i]._nodes=null;P[i]._parent=null}
+    if(!nodes||!nodes.length)return;
+    const p=P[d];p._nodes=nodes;p._parent=parent||null;
+    p.innerHTML=nodes.map((n,k)=>`<div class="mi" data-k="${k}">${esc(n.text)}${n.kids&&n.kids.length?'<span class="ar">▶</span>':''}</div>`).join('');
+    p.style.display='block';
+    p.style.marginTop='0px';
+    if(d>0&&anchor){   // căn cấp con ngang hàng với mục đang rê chuột
+      const er=el.getBoundingClientRect(),ar=anchor.getBoundingClientRect();
+      let mt=ar.top-er.top-1;
+      const h=p.offsetHeight;
+      if(er.top+mt+h>innerHeight-8)mt=Math.max(0,innerHeight-8-er.top-h);   // tránh tràn đáy màn hình
+      p.style.marginTop=mt+'px';
+    }
+  }
+  const open=()=>{
+    const r=btn.getBoundingClientRect();
+    show(0,rootNodes);P[0].style.minWidth=Math.max(150,r.width)+'px';
+    el.style.left=r.left+'px';el.style.top=(r.bottom+2)+'px';el.classList.add('on');
+  };
+  btn.onclick=()=>{const was=el.classList.contains('on');closeMenus();if(!was)open()};
+  el.addEventListener('mouseover',e=>{
+    const mi=e.target.closest('.mi');if(!mi)return;
+    const p=mi.parentNode,d=P.indexOf(p),n=p._nodes[+mi.dataset.k];
+    p.querySelectorAll('.mi').forEach(x=>x.classList.toggle('act',x===mi));
+    if(!(P[d+1]&&P[d+1]._parent===n))show(d+1,n.kids,n,mi);
+  });
+  el.addEventListener('click',e=>{
+    const mi=e.target.closest('.mi');if(!mi)return;
+    const p=mi.parentNode,d=P.indexOf(p),n=p._nodes[+mi.dataset.k];
+    if(n.kids&&n.kids.length&&(n.must||!(P[d+1]&&P[d+1]._parent===n))){show(d+1,n.kids,n,mi);return}   // cảm ứng: chạm lần 1 mở cấp con
+    onPick(n.sel);btn.textContent=labelFn();closeMenus();state.page=1;render();
+  });
+  return btn;
+}
+document.addEventListener('click',e=>{if(!e.target.closest('.tm,.tsel'))closeMenus()});
+addEventListener('resize',closeMenus);
+
+/* TYPE: C → D → E */
+function makeTypeMenu(){
+  const C=CFG.COL;
+  const nodes=uniq(ALLROWS.map(r=>r.raw[C.c])).map(t=>{
+    const rt=ALLROWS.filter(r=>r.raw[C.c]===t);
+    return {text:t,sel:{g10:t,g11:'',g12:''},kids:uniq(rt.map(r=>r.raw[C.d])).map(c=>({
+      text:c,sel:{g10:t,g11:c,g12:''},
+      kids:uniq(rt.filter(r=>r.raw[C.d]===c).map(r=>r.raw[C.e])).map(w=>({text:w,sel:{g10:t,g11:c,g12:w}}))
+    }))};
+  });
+  return makeFly(nodes,()=>F.g10?[F.g10,F.g11,F.g12].filter(Boolean).join(' › '):(H[C.c]||'TYPE'),
+    sel=>Object.assign(F,sel,{g10kw:'',g11kw:'',g12kw:''}));
+}
+/* CLASS: ALL (xoá hết bộ lọc) · NORMAL · VVIP · SVIP · NON-VVIP (từ khoá ở cột F/G) · NOBLE GOLD ▶ VVIP / NON-VVIP
+   Thứ tự & nội dung sửa tại CFG.CLASS_MENU. */
+function makeClassMenu(){
+  const C=CFG.COL,none={clsF:'',clsG:'',clsKw:'',clsGKw:'',tour:'',rank:false};
+  const allF=uniq(ALLROWS.flatMap(r=>tok(r.raw[C.f]))),allG=uniq(ALLROWS.flatMap(r=>tok(r.raw[C.g])));
+  const real=(list,name)=>list.find(x=>nz(x)===nz(name))||name;   // lấy đúng chữ hoa/thường như trong Sheet
+  const nodes=CFG.CLASS_MENU.map(m=>{
+    if(m.type==='all')return {text:m.text,sel:{reset:true}};
+    if(m.type==='kw')return {text:m.text,sel:{...none,clsKw:m.text}};
+    if(m.type==='rank')return {text:m.text,sel:{...none,rank:true}};
+    if(m.type==='tour')return {text:m.text,must:true,kids:(CFG.TOURNAMENT||[]).map(t=>({text:t.text,sel:{...none,tour:t.text}}))};
+    const f=real(allF,m.text);
+    const n={text:m.text,sel:{...none,clsF:f}};
+    if(m.kids)n.kids=m.kids.map(k=>{const g=real(allG,k);return {text:k,sel:{...none,clsF:f,clsG:g}}});
+    if(m.kidsKw)n.kids=m.kidsKw.map(k=>({text:k,sel:{...none,clsF:f,clsGKw:k}}));   // cấp con nhận diện theo TỪ KHOÁ của cột G
+    if(n.kids)n.must=true;   // mục có mũi tên (VVIP, NOBLE GOLD): bắt buộc chọn mục con, không chọn đơn
+    return n;
+  });
+  return makeFly(nodes,()=>(F.rank?'RANK MATCH':'')||(F.tour?'TOURNAMENT › '+F.tour:'')||F.clsKw||[F.clsF,F.clsG||F.clsGKw].filter(Boolean).join(' › ')||CFG.CLASS_LABEL,
+    sel=>{if(sel.reset){resetAll();return}Object.assign(F,sel)});
+}
+/* SPECIAL: cột H, lọc theo từ khoá PVE / NANO / BOLT */
+function makeSpecialMenu(){
+  const nodes=[{text:'ALL',sel:{spKw:''}},...CFG.SPECIAL_KEYS.map(k=>({text:k,sel:{spKw:k}}))];
+  return makeFly(nodes,()=>F.spKw||CFG.SPECIAL_LABEL,sel=>Object.assign(F,sel));
+}
+
+function buildFilters(){
+  cbHide();closeMenus();
+  MENUS.length=0;document.querySelectorAll('.tm').forEach(x=>x.remove());
+  const box=$('filters');box.innerHTML='';
+  GROUPS.forEach((g,gi)=>{
+    g.cols.forEach((col,lv)=>{
+      if(col>=H.length)return;
+      if(gi===0){if(lv===0)box.appendChild(makeTypeMenu());return}     // C → D → E nằm gọn trong menu xổ của TYPE
+      if(gi===1){                                                       // F+G = CLASS ; H = SPECIAL
+        if(lv===0)box.appendChild(makeClassMenu());
+        else if(lv===2)box.appendChild(makeSpecialMenu());
+        return;
+      }
+      const sel=document.createElement('select');
+      sel.id=g.key+lv;sel.title=H[col]||'';
+      sel.onchange=()=>{
+        F[g.key+lv]=sel.value;
+        for(let k=lv+1;k<g.cols.length;k++){F[g.key+k]='';F[g.key+k+'kw']=''}   // reset cấp con
+        refreshCascade();state.page=1;render();
+      };
+      box.appendChild(sel);
+    });
+  });
+  // Khu vực
+  const sr=document.createElement('select');sr.id='fRegion';
+  sr.innerHTML='<option value="-1">ALL REGIONS</option>'+REGIONS.map((r,i)=>`<option value="${i}"${r.closed?' style="color:#999"':''}>${esc(r.name)}${r.closed?' (Closed)':''}</option>`).join('');
+  sr.onchange=()=>{F.region=+sr.value;if(F.region<0){F.unique=false;const u=$('fUnique');if(u)u.checked=false}   // ALL REGIONS = bỏ lọc khu vực
+    state.page=1;render()};box.appendChild(sr);
+  const lb=document.createElement('label');lb.className='chk';
+  lb.innerHTML='<input type="checkbox" id="fUnique"> Exclusive distributor';
+  lb.querySelector('input').onchange=e=>{F.unique=e.target.checked;state.page=1;render()};
+  box.appendChild(lb);
+  refreshCascade();
+}
+function refreshCascade(){
+  GROUPS.forEach((g,gi)=>g.cols.forEach((col,lv)=>{
+    const sel=$(g.key+lv);if(!sel)return;
+    if(sel._refresh){sel._refresh();return}
+    fillSelect(sel,H[col]||('Col '+(col+1)),optionsFor(gi,lv),F[g.key+lv]);
+  }));
+}
+function resetAll(){
+  Object.keys(F).forEach(k=>delete F[k]);
+  F.region=-1;$('q').value='';
+  buildFilters();$('fRegion').value='-1';$('fUnique').checked=false;
+  state.page=1;render();
+}
+
+/* ================= LỌC & HIỂN THỊ ================= */
+function filtered(){
+  const q=$('q').value.trim().toLowerCase();
+  const reg=F.region==null?-1:F.region;
+  const pass=r=>{
+    for(const g of GROUPS)for(let l=0;l<g.cols.length;l++){const v=F[g.key+l];if(v&&r.raw[g.cols[l]]!==v)return false;const kw=F[g.key+l+'kw'];if(kw&&!kwMatch(r.raw[g.cols[l]],kw))return false}
+    const K=CFG.COL;
+    if(F.clsKw&&!(kwHas(r.raw[K.f],F.clsKw)||kwHas(r.raw[K.g],F.clsKw)))return false;
+    if(F.clsF&&!tok(r.raw[K.f]).includes(F.clsF))return false;
+    if(F.clsG&&!tok(r.raw[K.g]).includes(F.clsG))return false;
+    if(F.clsGKw&&!kwHas(r.raw[K.g],F.clsGKw))return false;
+    if(F.rank&&!String(r.raw[K.badges]||'').split(/[,;\n|]+/).some(b=>/^\s*rank\s*match\s*$/i.test(b)))return false;   // RANK MATCH: chỉ theo thẻ RankMatch ở cột BADGES
+    if(F.tour){                                          // TOURNAMENT ▶ Balance / CFS / WCG / WEM
+      const t=(CFG.TOURNAMENT||[]).find(x=>x.text===F.tour);
+      if(t){
+        const cells=t.col==='region'?r.raw.slice(K.regionFrom,K.regionFrom+5):[r.raw[K.name]];
+        if(!cells.some(v=>t.re.test(String(v||'').replace(/[\u0335\u0336]/g,''))))return false;   // khớp trong từng ô (bỏ gạch ngang Unicode)
+      }
+    }   // từ khoá cột G (VVIP không khớp NON-VVIP)
+    if(F.spKw){
+      const need=CFG.SPECIAL_BADGES[F.spKw];
+      const hit=need?need.every(k=>kwHas(r.raw[K.badges],k))                                  // BOLT: thẻ cột I phải có ĐỦ cả PVE và NANO
+               :(kwHas(r.raw[K.h],F.spKw)||kwHas(r.raw[K.badges],F.spKw));                    // PVE / NANO: ô cột H hoặc thẻ cột I
+      if(!hit)return false;
+    }
+    if(F.badge&&!r.badges.includes(F.badge))return false;
+    if(reg>=0&&!r.reg[reg])return false;                  // có ở khu vực đang chọn
+    if(reg>=0&&F.unique&&r.reg.some((x,i)=>i!==reg&&x))return false; // chỉ có ở khu vực này
+    if(q&&![r.name,...r.reg].some(x=>x.toLowerCase().includes(q)))return false;
+    return true;
+  };
+  return ROWS.filter(r=>r.members?r.members.some(m=>pass(m.row)):pass(r));
+}
+function render(){
+  const list=buildEntries(sortRows(filtered())),reg=F.region==null?-1:F.region;
+  const per=state.per,pages=Math.max(1,Math.ceil(list.length/per));
+  if(state.page>pages)state.page=pages;
+  const slice=list.slice((state.page-1)*per,state.page*per);
+  $('msg').textContent=list.length?'':'Không có vũ khí nào khớp bộ lọc.';
+  $('msg').className='';
+  $('grid').innerHTML=slice.map(en=>{
+    const r=en.row;
+    const title=titleOf(r);
+    return `<div class="item${removedIn(r)?' rm':''}" data-i="${ROWS.indexOf(r)}">
+      <div class="pic">${imgTag(weaponSrcList(r.img,r),'w',title)||'<div class="noimg">(no image)</div>'}${scopeBtn(r)}</div>
+      <div class="foot">${(vi=>vi?`<div class="tgl" style="display:flex">${vi.labels.map((l,j)=>`<button class="${j?'':'on'}" data-j="${j}">${esc(l)}</button>`).join('')}</div>`:'<div class="tgl"></div>')(en.members?{labels:en.members.map(m=>en.ru.labels[m.j]||en.ru.tokens[m.j]||'#')}:variantInfo(r))}
+      <div class="name"><span>${en.title?esc(en.title):titleHTML(r)}</span></div></div>
+      <div class="badges">${cardBadges(r.badges).map(b=>imgTag(badgeSrcList(b),'b',b)).join('')}</div>
+      </div>`;
+  }).join('');
+  [...$('grid').children].forEach((el,k)=>{el._g=slice[k].members?slice[k]:null});
+  fillScopes($('grid'));
+  // pager
+  let p=`<button id="pPrev" ${state.page<=1?'disabled':''}>‹</button>`;
+  const show=new Set([1,pages,state.page-1,state.page,state.page+1].filter(x=>x>=1&&x<=pages));
+  let last=0;[...show].sort((a,b)=>a-b).forEach(x=>{if(x-last>1)p+='<span>…</span>';p+=`<button class="pg ${x===state.page?'on':''}" data-p="${x}">${x}</button>`;last=x});
+  p+=`<button id="pNext" ${state.page>=pages?'disabled':''}>›</button>
+    <span>Jump to</span><input type="number" min="1" max="${pages}" id="pj" value="${state.page}"><button id="pGo">Go</button>`;
+  $('pager').innerHTML=p;
+  $('pPrev').onclick=()=>{state.page--;render()};$('pNext').onclick=()=>{state.page++;render()};
+  document.querySelectorAll('.pg').forEach(b=>b.onclick=()=>{state.page=+b.dataset.p;render()});
+  $('pGo').onclick=()=>{state.page=Math.min(pages,Math.max(1,+$('pj').value||1));render()};
+  $('pj').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('pGo').click()}};   // gõ số rồi Enter = bấm Go
+}
+
+/* ================= TOOLTIP THEO KHU VỰC ================= */
+const tip=$('tip'),sp=$('sp');
+function showScopePreview(btn,e){
+  if(sp.dataset.cur!==btn.dataset.s){
+    sp.dataset.cur=btn.dataset.s;
+    sp.innerHTML=`<img class="sw" src="${esc(JSON.parse(btn.dataset.s)[0])}" alt="scope">`;
+  }
+  sp.style.display='block';
+  const w=240,h=180;
+  let x=Math.min(Math.max(4,e.clientX-w-12),innerWidth-w-4);
+  let y=e.clientY-h-12;if(y<4)y=e.clientY+18;
+  sp.style.left=x+'px';sp.style.top=y+'px';
+}
+$('grid').addEventListener('mousemove',e=>{
+  const sb=e.target.closest('.scopebtn');
+  if(sb){tip.style.display='none';if(sb.dataset.s)showScopePreview(sb,e);return}
+  sp.style.display='none';
+  tip.style.display='none';
+  if(!CFG.HOVER_TIP)return;   // tooltip khu vực đã tắt (HOVER_TIP:true để bật lại)
+  const it=e.target.closest('.item');
+  if(!it){tip.style.display='none';return}
+  const r=ROWS[+it.dataset.i];
+  const rows=REGIONS.map((g,i)=>r.reg[i]?`<tr${r.rm[i]?' class="rm"':''}><td>${esc(g.name)}</td><td>${regHTML(r,i)}</td></tr>`:'').join('');
+  const ids=[...new Set((r.members?r.members.flatMap(m=>m.row.imgs||[]):(r.imgs||[])).filter(Boolean))];   // nhận diện = cột B, bỏ phần đứng trước BUYWEAPON_INFO_
+  const idsHTML=ids.length?`<div class="tip-ids"${rows?'':' style="margin:0;padding:0;border:0"'}>${ids.map(x=>esc(x.split(/[\\/]/).pop().replace(/\.(png|jpg|jpeg|webp)$/i,'').replace(/^.*?(?:BUYWEAPON_INFO_|BigItemIcon_)/i,''))).join('<br>')}</div>`:'';
+  if(!rows){tip.style.display='none';return}   // chỉ hiện khu vực + tên ở khu vực đó (không hiện mã hình)
+  tip.innerHTML=`<table>${rows}</table>`;
+  tip.style.display='block';
+  let x=e.clientX+16,y=e.clientY+16;
+  const w=tip.offsetWidth,h=tip.offsetHeight;
+  if(x+w>innerWidth-8)x=e.clientX-w-16;
+  if(y+h>innerHeight-8)y=e.clientY-h-16;
+  tip.style.left=Math.max(4,x)+'px';tip.style.top=Math.max(4,y)+'px';
+});
+$('grid').addEventListener('mouseleave',()=>{tip.style.display='none';sp.style.display='none'});
+
+/* ================= CỬA SỔ SCOPE (bấm nút SCOPE) ================= */
+/* TÊN NÚT TRONG CỬA SỔ SCOPE (mặc định 1, 2, 3...): tên trước _Scope -> [tên nút cho _Scope, _Scope2, _Scope3, _Scope4] */
+const SCOPE_LABELS={
+  'm82a1_ironbeast2':['Normal','T-shape','Circle','Red Dot'],             // Barrett M82A1-Transformers 2
+  'm82a1_ironbeast2_noblegold':['Normal','T-shape','Circle','Red Dot']    // Barrett M82A1-Transformers 2 Noble Gold
+};
+const scLabel=(u,k)=>{const m=decodeURIComponent(String(u).split(/[\\/]/).pop()).replace(/\.(png|jpe?g|webp)$/i,'').match(/^(.*)_Scope(?:_?(\d+))?$/i);const L=m&&SCOPE_LABELS[m[1].toLowerCase()];return (L&&L[(m[2]?+m[2]:1)-1])||String(k+1)};
+function openScope(list,labels){
+  sp.style.display='none';tip.style.display='none';
+  const show=k=>{$('mimg').innerHTML=`<img class="sw" src="${esc(list[k])}" alt="scope">`;$('mtg').querySelectorAll('button').forEach((b,j)=>b.classList.toggle('on',j===k))};
+  $('mtg').innerHTML=list.length>1?list.map((u,k)=>`<button type="button" data-k="${k}">${esc((labels&&labels[k])||scLabel(u,k))}</button>`).join(''):'';
+  $('mtg').onclick=e=>{const b=e.target.closest('button');if(b)show(+b.dataset.k)};
+  show(0);
+  $('modal').classList.add('on');
+}
+function closeScope(){$('modal').classList.remove('on');$('mimg').innerHTML='';$('mtg').innerHTML=''}
+$('mx').onclick=closeScope;
+$('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeScope()});
+
+/* ================= POPUP CHI TIẾT VŨ KHÍ (bấm vào thẻ) ================= */
+let POP=null;
+function popRender(k){
+  const v=POP.vars[k],r=v.row;
+  $('ptitle').innerHTML=esc(POP.title||r.name)+(r.badges&&r.badges.length?'<span class="pbdg">'+r.badges.map(b=>imgTag(badgeSrcList(b),'b',b)).join('')+'</span>':'');   // tên + thẻ BADGES (cột J)
+  $('ppic').innerHTML=imgTag(weaponSrcList(v.img,r),'w',r.name)||'<div class="noimg">(no image)</div>';   // chỉ hình cột IMAGE
+  $('ptgl').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.j===k));
+  $('preg').innerHTML='<table>'+CFG.POPUP_REGIONS.map(n=>{
+    const i=REGIONS.findIndex(g=>g.name.trim().toLowerCase()===n.toLowerCase());
+    const has=i>=0&&r.reg[i];
+    const au=has&&AUTO_SHOW&&r.raw.auto&&r.raw.auto.has(REGIONS[i].idx);
+    return `<tr${has&&r.rm[i]?' class="rm"':''}><td>${esc(n)}</td><td class="sep">|</td><td${au?' style="color:#1a73e8" title="Tự điền từ ITEMCFT WORLD"':''}>${has?regHTML(r,i):'–'}</td></tr>`;
+  }).join('')+
+  // Cột P–W: ô có ghi Removed (gạch ngang) => thêm dòng khu vực đó bên dưới 5 khu vực chính, theo thứ tự cột
+  REGIONS.map((g,i)=>{
+    if(g.idx<CFG.CLOSED_FROM||CFG.POPUP_REGIONS.some(n=>n.toLowerCase()===g.name.trim().toLowerCase()))return '';
+    if(!r.reg[i]||!r.rm[i])return '';
+    return `<tr class="rm"><td>${esc(g.name)}</td><td class="sep">|</td><td>${regHTML(r,i)}</td></tr>`;
+  }).join('')+'</table>';
+}
+/* System Name: mã có đuôi khu vực thêm tay để khỏi trùng tên file (vd LuckyGrenade_VN) mà không có trong ITEMCFT/BF005 => hiện mã gốc (LuckyGrenade) */
+function sysName(c, D){
+  const z = String(c).toLowerCase(), sm = String(c).match(/^(.+?)_((?:cn|vn|br|we|ph)+|w)$/i);
+  if (!sm || !D) return c;
+  const has = k => Object.keys(D.regions || {}).some(r => (D.icon && D.icon[r] && D.icon[r][k]) || (D.code && D.code[r] && D.code[r][k]) || (D.bfname && D.bfname[r] && D.bfname[r][k]));
+  return !has(z) && has(sm[1].toLowerCase()) ? sm[1] : c;
+}
+function openPop(card,j){
+  const row=ROWS[+card.dataset.i];if(!row)return;
+  tip.style.display='none';
+  let vars;
+  if(card._g)vars=card._g.members.map(m=>({row:m.row,img:m.row.img,label:card._g.ru.labels[m.j]||card._g.ru.tokens[m.j]||'#'}));
+  else{
+    const vi=variantInfo(row);
+    vars=vi&&vi.bases.length>1?vi.bases.map((b,k)=>({row,img:b,label:vi.labels[k]})):[{row,img:row.img,label:''}];
+  }
+  POP={vars,title:card._g&&card._g.title};
+  $('ptgl').innerHTML=vars.length>1?vars.map((v,k)=>`<button type="button" data-j="${k}">${esc(v.label)}</button>`).join(''):'';
+  const ids=[...new Set(vars.flatMap(v=>v.row.imgs||[]).filter(Boolean))];
+  const names=ids.map(x=>esc(sysName(x.split(/[\\/]/).pop().replace(/\.(png|jpg|jpeg|webp)$/i,'').replace(/^.*?(?:BUYWEAPON_INFO_|BigItemIcon_)/i,''),AUTO_DATA)));
+  // 1 mã: "System Name: <mã>" trên 1 dòng; nhiều mã: "System Name:" rồi xuống dòng liệt kê từng mã
+  const note=[...new Set(vars.map(v=>v.row.note).filter(Boolean))].map(esc).join('<br>');   // câu ghi chú ở cột B (không phải mã hình)
+  $('pyl').innerHTML='<span class="lb">System Name:</span>'+(note?' '+note:names.length>1?'<br>'+names.join('<br>'):' '+(names[0]||'(no image name)'));   // có câu ghi chú ở cột B => hiện câu đó thay cho mã
+  popRender(Math.min(j||0,vars.length-1));
+  $('pop').classList.add('on');
+}
+function closePop(){$('pop').classList.remove('on');$('ppic').innerHTML='';POP=null}
+$('pclose').onclick=closePop;
+$('pop').addEventListener('click',e=>{
+  if(e.target===$('pop')){closePop();return}
+  const b=e.target.closest('#ptgl button');if(b&&POP)popRender(+b.dataset.j);
+});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('modal').classList.contains('on'))closeScope();else closePop()});
+
+/* ================= TỰ ĐIỀN TÊN KHU VỰC TỪ "ITEMCFT WORLD" (weapon/regions.json) =================
+   - Ô khu vực trong Sheet có chữ  => luôn dùng chữ trong Sheet (sửa tay trong Sheet là thắng).
+   - Ô trống                       => tự lấy tên từ file Item??.csv của khu vực đó.
+   - Ô ghi "-"                     => khu vực đó KHÔNG có vũ khí này, không tự điền.
+   Cách nhận diện vũ khí: (1) mã cột B khớp BigIconName/StandardName trong BF005 WORLD (chính xác nhất); (2) so tên các ô khu vực đã có (và cột A) với tên trong file CSV -> ra mã _ItemIndexInBute -> lấy tên ở khu vực khác.
+   Nếu cùng 1 vũ khí có 2 dòng (vd bản Trung Quốc và bản _NM), dòng nào đã có tên ở khu vực đó thì dòng kia không bị điền thêm. */
+// AUTO_STRICT = true: khu vực nào KHÔNG có mã cột B trong BF005 / ItemXX của khu vực đó thì bỏ trống, không đoán theo tên
+// (tránh lấy tên bản thường cho skin riêng, vd Balisong_LuminousEdge_GC chỉ có ở Brazil). Đổi thành false để quay lại cách đoán theo tên.
+const AUTO_STRICT = true;
+// Từ đồng nghĩa khi so tên (bên trái đổi thành bên phải). Thêm cặp mới nếu gặp tên viết khác nhau giữa Sheet và CSV.
+const AUTO_SYN = [['withoutthelogo','nm'],['withoutlogo','nm'],['nomark','nm'],['renovo','lenovo']];
+const AUTO_NORM = s => AUTO_SYN.reduce((t, [a, b]) => t.split(a).join(b), String(s || '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ''));
+const AUTO_BLANK = /^[\s\-–—]+$/;
+
+/* Mã cột B chỉ khác dữ liệu BF005/ITEMCFT ở dấu '-' / '_' (vd GRENADE-QT_NoMark: Vietnam ghi "-", Brazil/West/Philippines ghi "_") => coi là cùng mã */
+const _dashV = c => { const u = c.replace(/-/g, '_'); return u === c ? [c] : [c, u]; };
+function _dashAlias(data){
+  if (!data || data.__dash) return; data.__dash = true;
+  ['icon', 'code', 'bfname'].forEach(t => Object.values(data[t] || {}).forEach(m => Object.keys(m).forEach(k => { const u = k.replace(/-/g, '_'); if (u !== k && !m[u]) m[u] = m[k]; })));
+}
+function autoFillRegions(headers, rows, data, opt) {
+  opt = opt || {};
+  _dashAlias(data);
+  const from = opt.from, to = opt.to, nameCol = opt.nameCol || 0, imgCol = opt.imgCol == null ? 1 : opt.imgCol;
+  const regs = (data && data.regions) || {};
+  // cột khu vực nào có dữ liệu CSV
+  const cols = [];
+  for (let i = from; i <= to && i < headers.length; i++) {
+    const h = String(headers[i] || '').replace(/[̵̶]/g, '').trim().toLowerCase();
+    const r = Object.keys(regs).find(k => k.toLowerCase() === h);
+    if (r) cols.push({ i, r });
+  }
+  if (!cols.length) return { filled: 0, unresolved: 0 };
+  // chỉ mục tên -> mã cho từng khu vực
+  const idx = {};
+  for (const { r } of cols) {
+    const m = idx[r] = new Map();
+    const al = (data.alias && data.alias[r]) || {};
+    for (const [k, names] of Object.entries(regs[r]))
+      for (const n of names.concat(al[k] || [])) for (const z of new Set([AUTO_NORM(n), AUTO_NORM(n.replace(/\s*[(\[][^)\]]*[)\]]\s*$/, ''))])) { if (!z) continue; if (!m.has(z)) m.set(z, new Set()); m.get(z).add(k) }
+  }
+  const cover = k => cols.reduce((s, { r }) => s + (regs[r][k] ? 1 : 0), 0);
+  const val = (row, i) => String(row[i] == null ? '' : row[i]).replace(/[̵̶]/g, '').trim();
+
+  // 1) tìm mã cho từng dòng
+  const _codesOf = row => String(row[imgCol] || '').split(/[,;\n|]+/).map(t => t.trim().replace(/\.(png|jpe?g|webp)$/i, '').replace(/^.*?(?:BUYWEAPON_INFO_|BigItemIcon_)/i, '').toLowerCase()).filter(Boolean).flatMap(_dashV);
+  /* mã có đuôi khu vực (vd LuckyGrenade_VN, AK47-Halloween_WEBR): mã đầy đủ không có trong dữ liệu => dùng mã gốc cho đúng khu vực ở đuôi */
+  const _RC = { China: 'cn', Vietnam: 'vn', Brazil: 'br', West: 'we', Philippines: 'ph' };
+  const _sfx = (r, c) => { const sm = c.match(/^(.+?)_((?:cn|vn|br|we|ph)+|w)$/); return sm && _RC[r] && (sm[2] === 'w' ? ['we'] : sm[2].match(/../g)).includes(_RC[r]) ? sm[1] : null; };   // đuôi _W = West
+  const _hasIn0 = (r, c) => !!((data.icon && data.icon[r] && data.icon[r][c]) || (data.code && data.code[r] && data.code[r][c]) || (data.bfname && data.bfname[r] && data.bfname[r][c]));
+  /* Number Serial: mã có _NS (vd AK47_AngelicBeast_NS) dùng chung BigIconName với bản thường nhưng là 1 vũ khí riêng (WeaponIndex khác).
+     Bản _NS => vũ khí có tên China chứa "序列号" (bản số serial); bản thường => vũ khí còn lại. */
+  const _NS_RE = /_ns(?=_|$)/;
+  let _nsHit = false;   // khu vực đang xét đã chọn đúng bản thường / bản Number Serial theo BF005
+  const _isSer = k => { const cn = data.regions && data.regions.China && data.regions.China[k]; return cn ? cn.some(n => /序列号/.test(n)) : null; };
+  const _pickNS = (keys, ns, plain) => {
+    if (keys.length < 2 || (!ns && !plain)) return keys;
+    const ser = keys.filter(k => _isSer(k) === true), non = keys.filter(k => _isSer(k) === false);
+    if (ser.length && non.length){ _nsHit = true; return ns ? ser : non; }
+    if (ns){ _nsHit = true; const sorted = keys.slice().sort((a, b) => +a - +b); return [sorted[0]]; }   // không có tên China: bản serial là số hiệu nhỏ hơn
+    return keys;
+  };
+  const _hasInS = (r, c) => (_NS_RE.test(c) && _hasIn0(r, c.replace(_NS_RE, ''))) || _hasIn0(r, c) || (!_hasIn0(r, c) && !!_sfx(r, c) && _hasIn0(r, _sfx(r, c)));
+  const _hasIn = (r, c) => !!((data.icon && data.icon[r] && data.icon[r][c]) || (data.code && data.code[r] && data.code[r][c]) || (data.bfname && data.bfname[r] && data.bfname[r][c]));
+  const _has = c => cols.some(({ r }) => (data.icon && data.icon[r] && data.icon[r][c]) || (data.code && data.code[r] && data.code[r][c]) || (data.bfname && data.bfname[r] && data.bfname[r][c]));
+  const inData = (data.icon || data.code) ? (row => { const cs = _codesOf(row); return !cs.length || cs.some(c => _has(c) || _has(c.replace(/_nm$/, '')) || cols.some(({ r }) => _hasInS(r, c))); }) : null;
+  const info = rows.map(row => {
+    const score = new Map(), add = (k, w) => score.set(k, (score.get(k) || 0) + w);
+    const ev = new Map(), mark = (k, r) => { if (!ev.has(k)) ev.set(k, new Set()); ev.get(k).add(r) };   // khu vực nào đã khớp với mã k
+    const blocked = new Set();
+    for (const { i, r } of cols) {
+      const v = val(row, i);
+      if (!v) continue;
+      if (AUTO_BLANK.test(v)) { blocked.add(i); continue }
+      const hit = idx[r].get(AUTO_NORM(v.replace(/\(?\b(removed|closed)\b\)?/gi, '')));
+      if (hit) hit.forEach(k => { add(k, 3); mark(k, r) });   // tên đã ghi trong Sheet: tín hiệu mạnh nhất
+    }
+    // BF005: mã cột B = BigIconName / StandardName -> WeaponIndex (chính xác nhất, theo từng khu vực)
+    const nsPick = new Set();
+    const icon = new Map(), codesB = String(row[imgCol] || '').split(/[,;\n|]+/).map(t => t.trim().replace(/\.(png|jpe?g|webp)$/i, '').replace(/^.*?(?:BUYWEAPON_INFO_|BigItemIcon_)/i, '').toLowerCase()).filter(Boolean).flatMap(_dashV);
+    for (const { r } of cols) {
+      const m = data.icon && data.icon[r]; if (!m) continue;
+      _nsHit = false;
+      const ks = new Set(); codesB.forEach(c => { const ns = !m[c] && _NS_RE.test(c), cc = ns ? c.replace(_NS_RE, '') : c; _pickNS(m[cc] || [], ns, m[cc] && !ns).forEach(k => ks.add(k)); });
+      // mã có đuôi khu vực (vd AK47-Halloween_WEBR = bản West + Brazil): mã này không có trong BF005 của KHU VỰC NÀO thì dùng mã gốc,
+      // chỉ cho đúng khu vực ghi ở đuôi (mã có ở 1 khu vực, vd Wukong_..._BR = màu Brown, thì không áp dụng)
+      if (!ks.size && !codesB.some(c => cols.some(({ r: q }) => data.icon && data.icon[q] && data.icon[q][c]))) codesB.forEach(c => {
+        const sm = c.match(/^(.+?)_((?:cn|vn|br|we|ph)+|w)$/); if (!sm) return; if (sm[2] === 'w') sm[2] = 'we';
+        const rc = { China: 'cn', Vietnam: 'vn', Brazil: 'br', West: 'we', Philippines: 'ph' }[r];
+        if (rc && sm[2].match(/../g).includes(rc)) (m[sm[1]] || []).forEach(k => ks.add(k));
+      });
+      if (ks.size){ icon.set(r, [...ks]); if (_nsHit) nsPick.add(r); }
+    }
+    // Mã nội bộ (_NAME trong ItemXX.csv) trùng mã cột B (hoặc bỏ đuôi _NM): dùng khi BF005 không có (vd skin dạng F bên China)
+    const byCode = new Map();
+    for (const { r } of cols) {
+      const m = data.code && data.code[r]; if (!m || icon.has(r)) continue;
+      for (const c of codesB) { const hit = m[c] || m[c.replace(/_nm$/, '')]; if (hit) { byCode.set(r, hit[0]); break } }
+    }
+    // tên hình cột B (bỏ BUYWEAPON_INFO_) thường trùng tên nội bộ _NAME trong CSV (yếu hơn cột A vì 1 hình có thể dùng chung nhiều dòng)
+    String(row[imgCol] || '').split(/[,;\n|]+/).map(t => t.trim().replace(/^.*?(?:BUYWEAPON_INFO_|BigItemIcon_)/i, '')).filter(Boolean).forEach(im => {
+      const hits = new Map();   // mã -> số khu vực khớp
+      for (const { r } of cols) { const ks = new Set(); for (const z of [im, im.replace(/_(NM|RU|VN|BR|PH|WE|VNWE|CN|TW|JP|KR|ID|EU|ES|GC|SC|GL)$/i, '')]) { const h = idx[r].get(AUTO_NORM(z)); if (h) h.forEach(k => ks.add(k)) } ks.forEach(k => { hits.set(k, (hits.get(k) || 0) + 1); mark(k, r) }) }
+      hits.forEach((c, k) => add(k, 1 + c * 0.1));
+    });
+    // tên cột A (thử thêm bản bỏ chữ biến thể, vd "AK47-B Victor Dragon" -> "AK47 Victor Dragon")
+    const nm = String(row[nameCol] || '');
+    for (const [z, w] of [[AUTO_NORM(nm), 2], [AUTO_NORM(nm.replace(/^(\S+?)-[A-Z]\s+/, '$1 ')), 1.2]]) {
+      if (!z) continue;
+      const hits = new Map();
+      for (const { r } of cols) { const h = idx[r].get(z); if (h) h.forEach(k => { hits.set(k, (hits.get(k) || 0) + 1); mark(k, r) }) }
+      if (hits.size) { hits.forEach((c, k) => add(k, w + c * 0.1)); break }
+    }
+    const keys = [...score.entries()].sort((x, y) => y[1] - x[1] || cover(y[0]) - cover(x[0]) || (+x[0]) - (+y[0])).map(x => x[0]);
+    const best = keys.length ? score.get(keys[0]) : 0;
+    const iscore = new Map(score);   // điểm có cộng BF005 (dùng để chọn giữa các mã BF005)
+    icon.forEach(ks => ks.forEach(k => iscore.set(k, (iscore.get(k) || 0) + 4)));
+    // tên cột A trùng y hệt 1 tên trong khu vực (vd "AK47-B" dùng chung hình AK-47) => ưu tiên hơn BF005
+    const exact = new Map(), za = AUTO_NORM(nm);
+    if (za) for (const { r } of cols) { const h = idx[r].get(za); if (h) exact.set(r, [...h]) }
+    nsPick.forEach(r => exact.delete(r));   // đã phân biệt bản thường / Number Serial bằng BF005 => không để tên cột A kéo sang bản kia
+    return { keys: keys.filter(k => score.get(k) === best), all: keys, ev, blocked, icon, score: iscore, exact, byCode };
+  });
+
+  // 2) nhóm cặp dòng bản thường / bản _NM (tên hình chỉ khác đuôi _NM)
+  const par = rows.map((_, n) => n), find = n => par[n] === n ? n : (par[n] = find(par[n]));
+  const join = (a, b) => { a = find(a); b = find(b); if (a !== b) par[b] = a };
+  const img0 = n => String(rows[n][imgCol] || '').split(/[,;\n|]+/)[0].trim().toLowerCase();
+  const base = new Map();
+  rows.forEach((_, n) => { const im = img0(n); if (im && !/_nm$/.test(im)) base.set(im, n) });
+  rows.forEach((_, n) => { const im = img0(n); if (/_nm$/.test(im) && base.has(im.replace(/_nm$/, ''))) join(base.get(im.replace(/_nm$/, '')), n) });
+  const groups = new Map();
+  rows.forEach((_, n) => { const g = find(n); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(n) });
+
+  let filled = 0, unresolved = 0;
+  rows.forEach((row, n) => {
+    const x = info[n];
+    for (const i of x.blocked) row[i] = '';
+    // Mã cột B KHÔNG có trong BF005 / mã nội bộ của khu vực nào (vd skin riêng China như Balisong_LuminousEdge_GC) => bỏ qua, không đoán theo tên
+    if (!x.keys.length && !x.icon.size && !x.byCode.size) { unresolved++; return }
+    const grp = groups.get(find(n));
+    for (const { i, r } of cols) {
+      if (val(row, i) || x.blocked.has(i)) continue;
+      if (AUTO_STRICT && inData && _codesOf(row).length && !_codesOf(row).some(c => _hasIn(r, c) || _hasIn(r, c.replace(/_nm$/, '')) || _hasInS(r, c))) continue;   // mã không có trong BF005 / mã nội bộ của KHU VỰC NÀY => bỏ qua khu vực này
+      if (grp.length > 1 && !x.icon.has(r)) {   // có khớp BF005 ở khu vực này thì điền luôn, không nhường cho dòng anh em (_NM)
+        if (grp.some(m => m !== n && (val(rows[m], i) || info[m].blocked.has(i)))) continue;   // dòng anh em đã có tên khu vực này
+        const isNM = m => /_nm(\b|_|$)/i.test(String(rows[m][imgCol] || ''));
+        const pref = grp.filter(m => r === 'China' ? !isNM(m) : isNM(m));
+        if ((pref.length ? pref[0] : grp[0]) !== n) continue;
+      }
+      // mã chính; nếu khu vực này không có thì chỉ dùng mã phụ đã khớp tên NGAY TRONG khu vực này (tránh lấy nhầm vũ khí khác)
+      // có khớp BF005 ở khu vực này => chọn trong các mã BF005 (điểm cao nhất, hoà thì mã nhỏ nhất); không có => cách cũ
+      const top = a => a && a.slice().sort((p, q) => (x.score.get(q) || 0) - (x.score.get(p) || 0) || (+p) - (+q)).find(k => regs[r][k]);
+      const ik = x.icon.get(r);
+      const k = top(x.exact.get(r)) || (ik && ik.slice().sort((a, b) => (x.score.get(b) || 0) - (x.score.get(a) || 0) || (+a) - (+b)).find(k => regs[r][k]))
+        || x.keys.find(k => regs[r][k]) || x.all.find(k => regs[r][k] && x.ev.get(k) && x.ev.get(k).has(r));
+      const nmC = !x.exact.get(r) && !ik && x.byCode.get(r);   // mã nội bộ ưu tiên hơn cách đoán theo tên
+      if (!k && !nmC) continue;
+      row[i] = nmC || regs[r][k][0];
+      (row.auto || (row.auto = new Set())).add(i);
+      filled++;
+    }
+  });
+  return { filled, unresolved };
+}
+
+/* VŨ KHÍ TÍCH HỢP: mã ở cột B của 1 dòng cũng nằm ở cột B (vị trí thứ 2 trở đi) của dòng khác => lấy tên khu vực của dòng đó.
+   Vd "Glock-18C-G Iron Wolf" (Glock18C_IronWolf) lấy tên của "M4A1-S Iron Wolf" (M4A1_S_IronWolf , Glock18C_IronWolf).
+   Ô khu vực đã ghi tay ở dòng tích hợp vẫn được giữ; chỉ thay ô trống / ô tự điền. Mã đuôi _NGB cũng khớp với _NG. */
+function inheritIntegrated(rows, opt){
+  const from = opt.from, to = opt.to, imgCol = opt.imgCol == null ? 1 : opt.imgCol;
+  const codesOf = r => String(r[imgCol] || '').split(/[,;\n|]+/).map(t => t.trim().replace(/\.(png|jpe?g|webp)$/i, '').replace(/^.*?(?:BUYWEAPON_INFO_|BigItemIcon_)/i, '').toLowerCase()).filter(Boolean);
+  const owner = new Map();
+  rows.forEach(r => codesOf(r).slice(1).forEach(k => { if (!owner.has(k)) owner.set(k, r); }));
+  let n = 0;
+  rows.forEach(r => {
+    let src = null;
+    for (const k of codesOf(r)){ const s = owner.get(k) || owner.get(k.replace(/_ngb$/, '_ng')); if (s && s !== r){ src = s; break; } }
+    if (!src) return;
+    for (let i = from; i <= to; i++){
+      const v = String(src[i] == null ? '' : src[i]).trim(), cur = String(r[i] == null ? '' : r[i]).trim();
+      if (!v || (cur && !(r.auto && r.auto.has(i)))) continue;
+      r[i] = src[i]; (r.auto || (r.auto = new Set())).add(i); n++;
+    }
+  });
+  return n;
+}
+/* NHIỀU MÃ Ở CỘT B (cùng 1 loại súng, vd StimRevolver_RagingBull_Gun , StimRevolver_Astronaut):
+   tra BF005 / mã nội bộ cho TỪNG mã; ra từ 2 tên khác nhau trở lên ở 1 khu vực => ghi "Tên 1, Tên 2".
+   Chỉ áp dụng khi các mã cùng tiền tố (phần trước dấu _ đầu tiên) để không gộp vũ khí tích hợp khác loại (vd M4A1 + Glock).
+   Ô đã ghi tay trong Sheet vẫn giữ nguyên. CODE_ALIAS: mã không có món riêng trong ItemXX.csv -> mã của món chứa nó. */
+const CODE_ALIAS = {
+  stimrevolver_ragingbull_gun: 'heartstimulater',            // Stimulator Revolver nằm trong Heart Stimulator Sword
+  stimrevolver_astronaut: 'heartstimulater_astronaut',
+  c4_seraphina: 'c4_renewal_seraphina'                       // C4-Cursed Coffin: BF005 dùng BigIconName C4_Renewal_Seraphina
+};
+function multiCodeNames(rows, data, opt){
+  const from = opt.from, to = opt.to, imgCol = opt.imgCol == null ? 1 : opt.imgCol, headers = opt.headers || [];
+  if (!data || !data.regions) return 0;
+  const codesOf = r => [...new Set(String(r[imgCol] || '').split(/[,;\n|]+/).map(t => t.trim().replace(/\.(png|jpe?g|webp)$/i, '').replace(/^.*?(?:BUYWEAPON_INFO_|BigItemIcon_)/i, '').toLowerCase()).filter(Boolean))];
+  const cols = [];
+  for (let i = from; i <= to && i < headers.length; i++){
+    const h = String(headers[i] || '').replace(/[̵̶]/g, '').trim().toLowerCase();
+    const r = Object.keys(data.regions).find(k => k.toLowerCase() === h);
+    if (r) cols.push({i, r});
+  }
+  const nameOf = (r, c) => {
+    c = CODE_ALIAS[c] || c;
+    const regs = data.regions[r] || {}, ic = (data.icon && data.icon[r]) || {}, cd = (data.code && data.code[r]) || {};
+    for (const x of [c, c.replace(/_nm$/, '')]){
+      const ks = (ic[x] || []).filter(k => regs[k]).sort((a, b) => (+a) - (+b));
+      if (ks.length) return regs[ks[0]][0];
+      if (cd[x] && cd[x][0]) return cd[x][0];
+    }
+    return '';
+  };
+  let n = 0;
+  rows.forEach(row => {
+    const cs = codesOf(row);
+    if (cs.length < 2) return;
+    if (new Set(cs.map(c => c.split('_')[0])).size > 1) return;   // khác loại súng => không gộp
+    for (const {i, r} of cols){
+      const cur = String(row[i] == null ? '' : row[i]).trim();
+      if (cur && !(row.auto && row.auto.has(i))) continue;          // ô ghi tay: giữ
+      const names = [...new Set(cs.map(c => nameOf(r, c)).filter(Boolean))];
+      if (names.length >= 2 || (names.length === 1 && !cur)){
+        row[i] = names.join(', '); (row.auto || (row.auto = new Set())).add(i); n++;
+      }
+    }
+  });
+  return n;
+}
+/* DỰ PHÒNG BF005: dòng vẫn trống CẢ 5 khu vực (mã có trong BF005 nhưng không có món trong ItemXX.csv, vd DualAxe)
+   => lấy tên WeaponName trong BF005 của từng khu vực. Chỉ dùng khi dòng chưa có tên nào để tránh điền nhầm. */
+/* VŨ KHÍ NHIỀU CẤP (vd "RPK-Infernal Dragon Piece (Level 2)" dùng chung hình RPK-Infernal_Dragon_Piece):
+   tên cột A có "(Level N)" => tên khu vực lấy theo đúng cấp: mã nội bộ <mã>_LV<N> (bỏ đuôi _Piece nếu cần),
+   cấp 1 = chính mã cột B; không có thì chọn trong các tên của mã cột B tên có số La Mã = N (cấp 1 = không có số).
+   Ô đã ghi tay trong Sheet vẫn giữ nguyên. */
+function levelNames(rows, data, opt){
+  const from = opt.from, to = opt.to, nameCol = opt.nameCol || 0, imgCol = opt.imgCol == null ? 1 : opt.imgCol, headers = opt.headers || [];
+  if (!data || !data.regions) return 0;
+  const cols = [];
+  for (let i = from; i <= to && i < headers.length; i++){
+    const h = String(headers[i] || '').replace(/[̵̶]/g, '').trim().toLowerCase();
+    const r = Object.keys(data.regions).find(k => k.toLowerCase() === h);
+    if (r) cols.push({i, r});
+  }
+  const ROM = {i:1,ii:2,iii:3,iv:4,v:5,vi:6,vii:7,viii:8,ix:9,x:10,'ⅰ':1,'ⅱ':2,'ⅲ':3,'ⅳ':4,'ⅴ':5,'ⅵ':6,'ⅶ':7,'ⅷ':8,'ⅸ':9,'ⅹ':10};
+  const _lvM = s => String(s).trim().match(/^(.*?)[\s·\-]+([ivx]+|[Ⅰ-Ⅹⅰ-ⅹ])$/i);
+  const lvOf = s => { const m = _lvM(s); return m ? (ROM[m[2].toLowerCase()] || 0) : 1; };
+  const baseOf = s => { const m = _lvM(s); return (m && ROM[m[2].toLowerCase()] ? m[1] : String(s)).normalize('NFKC').toLowerCase().replace(/[\s·\-]+/g, ''); };
+  /* chỉ mục theo khu vực: tên gốc (bỏ số La Mã) -> {cấp: tên} (vd 源-火麒麟 -> {1:'源-火麒麟', 6:'源-火麒麟 VI'}) */
+  const LV = {};
+  const lvIdx = r => LV[r] || (LV[r] = (() => { const m = new Map(); for (const ns of Object.values(data.regions[r] || {})) for (const x of ns){ const L = lvOf(x); if (!L) continue; const b = baseOf(x); if (!m.has(b)) m.set(b, {}); const o = m.get(b); if (!o[L]) o[L] = x; } return m; })());
+  let n = 0;
+  rows.forEach(row => {
+    const lm = String(row[nameCol] || '').match(/\b(?:level|lv\.?)\s*(\d+)\b/i);
+    const L = lm ? +lm[1] : 1;   // không ghi Level => cấp 1 (chỉ đổi khi mã cột B dùng chung cho nhiều cấp, vd AK47_Beast_A_Piece)
+    const c0 = String(row[imgCol] || '').split(/[,;\n|]+/)[0].trim().replace(/\.(png|jpe?g|webp)$/i, '').replace(/^.*?(?:BUYWEAPON_INFO_|BigItemIcon_)/i, '').toLowerCase();
+    if (!c0) return;
+    const bases = [...new Set([c0, c0.replace(/_piece$/, '')])].flatMap(b => [b, b.replace(/-/g, '_'), b.replace(/_/g, '-')]);
+    for (const {i, r} of cols){
+      const cur = String(row[i] == null ? '' : row[i]).trim();
+      if (cur && !(row.auto && row.auto.has(i))) continue;
+      const cd = (data.code && data.code[r]) || {}, ic = (data.icon && data.icon[r]) || {}, regs = data.regions[r] || {};
+      if (!lm){
+        const lv = new Set(); for (const b of bases) (ic[b] || []).forEach(k => (regs[k] || []).forEach(x => lv.add(lvOf(x))));
+        if (lv.size < 2 || !cur || lvOf(cur) === 1) continue;
+      }
+      let nm = '';
+      for (const b of bases){ const h = L === 1 ? (cd[b + '_lv1'] || cd[b]) : cd[b + '_lv' + L]; if (h && h[0]){ nm = h[0]; break; } }
+      if (!nm){
+        const pool = [];
+        for (const b of bases) (ic[b] || []).forEach(k => (regs[k] || []).forEach(x => pool.push(x)));
+        for (const b of bases) (cd[b] || []).forEach(x => pool.push(x));
+        if (cur) pool.push(cur);
+        nm = pool.find(x => lvOf(x) === L) || '';
+        // không có sẵn => lấy tên gốc (cấp 1) rồi tìm tên cùng gốc + số La Mã đúng cấp trong khu vực (vd 源-毁灭 -> 源-毁灭 Ⅳ)
+        if (!nm) for (const x of pool){ const o = lvIdx(r).get(baseOf(x)); if (o && o[L]){ nm = o[L]; break; } }
+      }
+      if (!nm) continue;
+      row[i] = nm; (row.auto || (row.auto = new Set())).add(i); n++;
+    }
+  });
+  return n;
+}
+function bfNameFallback(rows, data, opt){
+  const from = opt.from, to = opt.to, imgCol = opt.imgCol == null ? 1 : opt.imgCol, headers = opt.headers || [];
+  if (!data || !data.bfname) return 0;
+  const cols = [];
+  for (let i = from; i <= to && i < headers.length; i++){
+    const h = String(headers[i] || '').replace(/[̵̶]/g, '').trim().toLowerCase();
+    const r = Object.keys(data.bfname).find(k => k.toLowerCase() === h);
+    if (r) cols.push({i, r});
+  }
+  let n = 0;
+  rows.forEach(row => {
+    if (cols.some(({i}) => String(row[i] == null ? '' : row[i]).trim())) return;
+    const cs = String(row[imgCol] || '').split(/[,;\n|]+/).map(t => t.trim().replace(/\.(png|jpe?g|webp)$/i, '').replace(/^.*?(?:BUYWEAPON_INFO_|BigItemIcon_)/i, '').toLowerCase()).filter(Boolean);
+    for (const {i, r} of cols){
+      const m = data.bfname[r] || {};
+      const names = [...new Set(cs.map(c => m[c] || m[c.replace(/_nm$/, '')] || m[CODE_ALIAS[c]]).filter(Boolean))];   // CODE_ALIAS: mã cột B khác BigIconName (vd C4_Seraphina)
+      if (names.length){ row[i] = names.join(', '); (row.auto || (row.auto = new Set())).add(i); n++; }
+    }
+  });
+  return n;
+}
+let AUTO_DATA=null;
+const AUTO_P=window.REGIONS_DATA?Promise.resolve(AUTO_DATA=window.REGIONS_DATA):CFG.AUTO_REGIONS?fetch(CFG.AUTO_REGIONS,{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(d=>AUTO_DATA=d).catch(()=>null):Promise.resolve(null);
+async function applyAuto(headers,rows){
+  await AUTO_P;
+  const inh=()=>{try{const n=inheritIntegrated(rows,{from:CFG.COL.regionFrom,to:CFG.COL.regionTo,imgCol:CFG.COL.image});if(n)console.log('[ITEMCFT] vũ khí tích hợp: lấy',n,'ô từ dòng chính')}catch(e){console.warn(e)}};
+  if(!AUTO_DATA){inh();return}
+  try{
+    const st=autoFillRegions(headers,rows,AUTO_DATA,{from:CFG.COL.regionFrom,to:CFG.COL.regionTo,nameCol:CFG.COL.name,imgCol:CFG.COL.image});
+    console.log('[ITEMCFT] tự điền',st.filled,'ô; không nhận diện được',st.unresolved,'dòng; dữ liệu build lúc',AUTO_DATA.built);
+  }catch(e){console.warn('[ITEMCFT] lỗi tự điền:',e)}
+  inh();
+  try{multiCodeNames(rows,AUTO_DATA,{from:CFG.COL.regionFrom,to:CFG.COL.regionTo,imgCol:CFG.COL.image,headers})}catch(e){console.warn(e)}
+  try{levelNames(rows,AUTO_DATA,{from:CFG.COL.regionFrom,to:CFG.COL.regionTo,nameCol:CFG.COL.name,imgCol:CFG.COL.image,headers})}catch(e){console.warn(e)}   // (Level N) => tên khu vực theo cấp
+  try{bfNameFallback(rows,AUTO_DATA,{from:CFG.COL.regionFrom,to:CFG.COL.regionTo,imgCol:CFG.COL.image,headers})}catch(e){console.warn(e)}   // còn trống hết => tên WeaponName trong BF005   // nhiều mã cùng loại => "Tên 1, Tên 2"
+}
+const AUTO_SHOW=CFG.AUTO_MARK||/[?&]auto\b/.test(location.search);
+
+/* ================= KHỞI CHẠY (mỗi lần F5 tải lại Sheet) ================= */
+$('btnSearch').onclick=()=>{state.page=1;render()};
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){state.page=1;render()}});
+$('q').addEventListener('input',(()=>{let t;return()=>{clearTimeout(t);t=setTimeout(()=>{state.page=1;render()},200)}})());   // gõ tới đâu lọc tới đó, không cần bấm Search
+$('btnReset').onclick=resetAll;
+
+function dataJsFallback(){
+  for(const k of ['DATA','data','WEAPONS','weapons','weaponData']){
+    const v=window[k];
+    if(Array.isArray(v)&&v.length&&Array.isArray(v[0]))return {headers:v[0].map(String),rows:v.slice(1).map(r=>r.map(x=>x==null?'':String(x)))};
+  }
+  return null;
+}
+(async function init(){
+  try{
+    await loadManifest();
+    let refs=[];
+    if(CFG.TAB_LIST){                                   // đọc danh sách tab từ tab "TABS" (nếu có)
+      try{
+        let col=null;
+        if(CFG.API_KEY){try{const g=await loadStrikes([CFG.TAB_LIST]);if(g[0])col=g[0].map(rw=>{const c=rw&&rw.values&&rw.values[0];return c&&c.formattedValue!=null?String(c.formattedValue).trim():''})}catch(e){}}   // đọc bằng API: không bị bộ lọc
+        if(!col){const t=await loadSheet(CFG.TAB_LIST,0);col=t.rows.map(r=>{const a=cellStr(r.c&&r.c[0]),b=cellStr(r.c&&r.c[1]);if(a&&/^\d+$/.test(b))TAB_GID[a.toLowerCase()]=b;return a})}   // cột A = tên tab, cột B = gid (để đọc CSV không bị bộ lọc)
+        const names=col.filter(x=>x&&!x.startsWith('#')&&x.toLowerCase()!==CFG.TAB_LIST.toLowerCase());
+        if(names.length&&names.length<=40)refs=[...new Set(names)];
+      }catch(e){}
+    }
+    if(!refs.length)refs=(CFG.SHEETS&&CFG.SHEETS.length?CFG.SHEETS:[CFG.GID]).map(String);
+    let ok=null,okIdx=[],bad=[],stNote='';
+    if(CFG.API_KEY){                                    // có khoá API: đọc dữ liệu + gạch ngang trực tiếp bằng Sheets API (không bị bộ lọc ảnh hưởng)
+      try{
+        const g=await loadStrikes(refs),got=[];
+        g.forEach((api,i)=>{if(api&&api.length)got.push({i,api})});
+        if(!got.length)throw new Error('không tìm thấy tab');
+        ok=got.map((x,k)=>{const t=apiTable(x.api),h=applyStrikes(t.rows,x.api);if(k===0&&h)HDR_STRIKE=h;return t});
+        okIdx=got.map(x=>x.i);bad=refs.filter((_,i)=>!okIdx.includes(i));
+      }catch(e){ok=null;stNote=' · Không đọc được bằng Sheets API ('+e.message+'), đang dùng cách đọc thường - dòng bị bộ lọc ẩn trong Sheet có thể không hiện'}
+    }
+    if(!ok){                                            // không có khoá API (hoặc API lỗi): đọc bằng link CSV (không bị bộ lọc), lỗi thì gviz
+      const res=await Promise.allSettled(refs.map(r=>loadTab(r)));   // ưu tiên CSV (không bị bộ lọc), lỗi thì gviz
+      okIdx=res.map((x,i)=>x.status==='fulfilled'?i:-1).filter(i=>i>=0);
+      ok=okIdx.map(i=>res[i].value);
+      if(!ok.length)throw res[0].reason;
+      bad=refs.filter((_,i)=>res[i].status==='rejected');
+    }
+    const seen=new Set();                               // bỏ dòng trùng hệt nhau (phòng khi 1 tab bị đọc 2 lần)
+    const allRows=ok.flatMap(x=>x.rows).filter(r=>{const k=r.join('\u0001');if(seen.has(k))return false;seen.add(k);return true});
+    await applyAuto(ok[0].headers,allRows);
+    build(ok[0].headers,allRows);                       // gộp mọi tab, tiêu đề lấy từ tab đầu tiên
+    $('ver').textContent=((bad.length?'KHÔNG đọc được tab: '+bad.join(', '):'')+stNote).replace(/^ · /,'');   // dòng thông tin thường đã ẩn; chỉ hiện khi có cảnh báo
+  }catch(err){
+    const fb=dataJsFallback();
+    if(fb){await applyAuto(fb.headers,fb.rows);build(fb.headers,fb.rows);$('ver').textContent='Đang dùng dữ liệu dự phòng từ data.js ('+err.message+')'}
+    else{$('ver').textContent='';$('msg').textContent=err.message;$('msg').className='err';return}
+  }
+  F.region=-1;buildFilters();render();
+})();
+</script>
+<script src="/nav.js"></script>
+</body>
+</html>

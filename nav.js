@@ -13,7 +13,8 @@
   var DEFAULT = [
     { name: "Weapon",       path: "/weapon/" },
     { name: "Skin",         path: "/skin/" },
-    { name: "Weapon Sets",  path: "/sets/" }
+    { name: "Weapon Sets",  path: "/sets/" },
+    { name: "C4",           path: "/c4/" }
   ];
   var W = 260;   // độ rộng khung menu (px)
 

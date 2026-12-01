@@ -155,7 +155,7 @@ const CFG = {
   // Cách 2 (dự phòng nếu chưa có tab TABS): liệt kê tên tab hoặc gid ở đây.
   // Mọi tab vũ khí (KHÔNG có WEAPON SETS = 1723919006, tab đó dành cho trang /sets/)
   SHEETS: ['2098056846' /* RIFLE */, '953162863' /* SNIPER */, '1009811895' /* SMG */, '1975501148' /* MG */,
-           '969100198' /* SHOTGUN */, '1168502877' /* PISTOL */, '750789659' /* MELEE */, '591776108' /* THROW */, '344153013' /* C4 */],
+           '969100198' /* SHOTGUN */, '1168502877' /* PISTOL */, '750789659' /* MELEE */, '591776108' /* THROW */],   // C4 đã tách sang trang /c4/
   IMG_DIR  : 'img/',
   // ---- SCOPE ----
   // Hình scope: CHỈ tìm trong weapon/img/SCOPE/ (không dùng thư mục SCOPE của trang /skin/ nữa).
@@ -421,11 +421,11 @@ const scBase=x=>x.replace(/\.(png|jpg|jpeg|webp)$/i,'').replace(/_Scope(_?\d+)?$
 function scopeOf(r,imgs){
   const strip=x=>x.replace(/\.(png|jpg|jpeg|webp)$/i,'');
   const G=[],seen=new Set(),add=g=>{g=g.filter(x=>{const k=x.toLowerCase();if(seen.has(k))return false;seen.add(k);return true});if(g.length)G.push(g)};
-  const fc=[...new Set(imgs.map(t=>strip(t.split(/[\\/]/).pop()).replace(/^.*?BUYWEAPON_INFO_/i,'').toLowerCase()))].map(c=>SCOPE_FORCE[c]).filter(Boolean);
+  const fc=[...new Set(imgs.map(t=>strip(t.split(/[\\/]/).pop()).replace(/^.*?(?:BUYWEAPON_INFO_|BigItemIcon_)/i,'').toLowerCase()))].map(c=>SCOPE_FORCE[c]).filter(Boolean);
   if(fc.length){add(fc.flatMap(x=>SC_SUF.map(s=>x+s)));return G}                // SCOPE_FORCE: ép scope theo mã cột B
   const f=String(r[CFG.COL.scope]||'').split(/[,;\n|]+/).map(x=>x.trim()).filter(Boolean);
   if(f.length){add(f.flatMap(x=>[strip(x),...SC_SUF.map(s=>scBase(x)+s)]));return G}   // cột F: chỉ dùng tên điền tay
-  const codes=[...new Set(imgs.map(t=>strip(t.split(/[\\/]/).pop()).replace(/^.*?BUYWEAPON_INFO_/i,'')).filter(Boolean))];
+  const codes=[...new Set(imgs.map(t=>strip(t.split(/[\\/]/).pop()).replace(/^.*?(?:BUYWEAPON_INFO_|BigItemIcon_)/i,'')).filter(Boolean))];
   codes.forEach(c=>add(SC_SUF.map(s=>c+s)));                                   // mã cột B = tên trước _Scope
   if(!CFG.SCOPE_STRICT){
     codes.forEach(c=>{const c2=c.replace(/_nm$/i,'');if(c2!==c)add(SC_SUF.map(s=>c2+s))});
@@ -473,7 +473,7 @@ const SCOPE_ROW_LABELS={
   'kar98k_satellite_tcg_nm':{'kar98k_satellite_turtlelotus':'West','kar98k_satellite_tcg_nm':'Philippines',_order:['West','Philippines']}   // Kar 98K-Satellite The Crowning Glory (nút 1 = West, nút 2 = Philippines)
 };
 const scRowLabels=(codes,list)=>{
-  const m=codes.map(c=>SCOPE_ROW_LABELS[String(c).split(/[\\/]/).pop().replace(/\.(png|jpe?g|webp)$/i,'').replace(/^.*?BUYWEAPON_INFO_/i,'').trim().toLowerCase()]).find(Boolean);
+  const m=codes.map(c=>SCOPE_ROW_LABELS[String(c).split(/[\\/]/).pop().replace(/\.(png|jpe?g|webp)$/i,'').replace(/^.*?(?:BUYWEAPON_INFO_|BigItemIcon_)/i,'').trim().toLowerCase()]).find(Boolean);
   if(!m)return null;
   return list.map((u,k)=>m[decodeURIComponent(String(u).split(/[\\/]/).pop()).replace(/\.(png|jpe?g|webp)$/i,'').replace(/_Scope(_?\d+)?$/i,'').toLowerCase()]||(m._order&&m._order[k])||'');   // không khớp tên file => theo thứ tự nút
 };
@@ -670,7 +670,7 @@ function releaseOf(raw){
   const d=AUTO_DATA,none={idx:0};if(!d||!d.regions)return none;
   const N=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'');
   if(!REL_IDX){REL_IDX={};for(const r of Object.keys(d.regions||{})){const m=REL_IDX[r]=new Map();for(const [k,ns] of Object.entries(d.regions[r]))for(const n of ns){const z=N(n);if(z){if(!m.has(z))m.set(z,[]);m.get(z).push(k)}}}}
-  const codes=String(raw[CFG.COL.image]||'').split(/[,;\n|]+/).map(t=>t.trim().replace(/^.*?BUYWEAPON_INFO_/i,'').toLowerCase()).filter(Boolean);
+  const codes=String(raw[CFG.COL.image]||'').split(/[,;\n|]+/).map(t=>t.trim().replace(/^.*?(?:BUYWEAPON_INFO_|BigItemIcon_)/i,'').toLowerCase()).filter(Boolean);
   const order=(CFG.RELEASE_ORDER||[]).concat(Object.keys(d.regions).filter(r=>!(CFG.RELEASE_ORDER||[]).includes(r)));
   // 1) mã hình cột B (BigIconName) → WeaponIndex, 2) không có thì dò theo tên trong cột khu vực
   for(const pass of [0,1])for(const r of order){
@@ -705,10 +705,10 @@ function build(headers,rows){
     raw:r,
     name:r[C.name],
     // ô cột B: mã hình => tìm ảnh; câu ghi chú (có dấu cách, KHÔNG có chữ BUYWEAPON_INFO) (vd "This weapon does not exist in CrossFire.") => chỉ hiện sau System Name
-    ...(x=>({imgs:x,img:x[0]||''}))((r[C.image]||'').split(/[,;\n|]+/).map(t=>t.trim()).filter(t=>t&&!(/\s/.test(t)&&!/BUYWEAPON_INFO/i.test(t)))),
-    single:(CFG.SINGLE_IMAGE_BASE||[]).some(n=>n.trim().toLowerCase()===String(r[C.e]||'').trim().toLowerCase())||(s=>(CFG.SINGLE_IMAGE||[]).some(n=>s.includes(n.trim().toLowerCase())))([String(r[C.name]||'').trim().toLowerCase(),...String(r[C.image]||'').split(/[,;\n|]+/).map(t=>t.trim().replace(/^.*?BUYWEAPON_INFO_/i,'').toLowerCase())]),
-    note:(r[C.image]||'').split(/[;\n|]+/).map(t=>t.trim()).filter(t=>/\s/.test(t)&&!/BUYWEAPON_INFO/i.test(t)).join(' '),
-    scope:scopeOf(r,(r[C.image]||'').split(/[,;\n|]+/).map(t=>t.trim()).filter(t=>t&&!(/\s/.test(t)&&!/BUYWEAPON_INFO/i.test(t)))),
+    ...(x=>({imgs:x,img:x[0]||''}))((r[C.image]||'').split(/[,;\n|]+/).map(t=>t.trim()).filter(t=>t&&!(/\s/.test(t)&&!/BUYWEAPON_INFO|BigItemIcon/i.test(t)))),
+    single:(CFG.SINGLE_IMAGE_BASE||[]).some(n=>n.trim().toLowerCase()===String(r[C.e]||'').trim().toLowerCase())||(s=>(CFG.SINGLE_IMAGE||[]).some(n=>s.includes(n.trim().toLowerCase())))([String(r[C.name]||'').trim().toLowerCase(),...String(r[C.image]||'').split(/[,;\n|]+/).map(t=>t.trim().replace(/^.*?(?:BUYWEAPON_INFO_|BigItemIcon_)/i,'').toLowerCase())]),
+    note:(r[C.image]||'').split(/[;\n|]+/).map(t=>t.trim()).filter(t=>/\s/.test(t)&&!/BUYWEAPON_INFO|BigItemIcon/i.test(t)).join(' '),
+    scope:scopeOf(r,(r[C.image]||'').split(/[,;\n|]+/).map(t=>t.trim()).filter(t=>t&&!(/\s/.test(t)&&!/BUYWEAPON_INFO|BigItemIcon/i.test(t)))),
     badges:(r[C.badges]||'').split(/[,;\n|]+/).map(x=>x.trim()).filter(Boolean),
     ...(rc=>{
       const p=rc.map(c=>parseReg(c.v,r[C.name]));
@@ -771,9 +771,11 @@ function weaponSrcList(v,row){
   const m=n.match(/\.(png|jpg|jpeg|webp)$/i);
   const ext=m?m[0]:'';
   let base=ext?n.slice(0,-ext.length):n;
-  if(!base.toUpperCase().startsWith(CFG.IMG_PREFIX)) base=CFG.IMG_PREFIX+'_'+base;
+  /* tiền tố hình: BUYWEAPON_INFO_ hoặc BigItemIcon_ (vd C4_Season1_Classic chỉ có BigItemIcon_C4_Season1_Classic.PNG) => thử cả 2, tiền tố ghi trong Sheet trước */
+  const bare=base.replace(/^(BUYWEAPON_INFO_|BigItemIcon_)/i,''),isBI=/^BigItemIcon_/i.test(base);
+  const bases=isBI?['BigItemIcon_'+bare,CFG.IMG_PREFIX+'_'+bare]:[CFG.IMG_PREFIX+'_'+bare,'BigItemIcon_'+bare];
   const exts=[...new Set(ext?[ext,'.PNG','.png']:['.PNG','.png','.jpg'])];
-  return imgDirs(row).flatMap(d=>exts.map(e=>d+base+e));
+  return bases.flatMap(bb=>imgDirs(row).flatMap(d=>exts.map(e=>d+bb+e)));
 }
 const cardBadges=list=>(list||[]).filter(b=>!(CFG.BADGE_POPUP_ONLY||[]).some(x=>x.toLowerCase()===String(b).trim().toLowerCase()));   // bỏ thẻ chỉ-dành-cho-popup
 function badgeSrcList(v){
@@ -801,7 +803,7 @@ async function loadManifest(){try{const r=await fetch('manifest.json?_='+Date.no
 /* tên file khác mã cột B chỉ ở dấu '-' / '_' (vd mã GRENADE-QT_NoMark, file GRENADE_QT_NoMark.PNG) => thử thêm bản đổi dấu, sau cùng */
 function dashAlts(list){
   const out=[];
-  list.forEach(u=>{const i=u.lastIndexOf('/')+1,dir=u.slice(0,i),f=u.slice(i),m=f.match(/^(BUYWEAPON_INFO_)?(.*)$/i);
+  list.forEach(u=>{const i=u.lastIndexOf('/')+1,dir=u.slice(0,i),f=u.slice(i),m=f.match(/^(BUYWEAPON_INFO_|BigItemIcon_)?(.*)$/i);
     [m[2].replace(/-/g,'_'),m[2].replace(/_/g,'-')].forEach(x=>{const v=dir+(m[1]||'')+x;if(v!==u&&!list.includes(v)&&!out.includes(v))out.push(v)})});
   return out;
 }
@@ -814,7 +816,7 @@ function imgTag(list,cls,alt){
 /* ================= NÚT ĐỔI HÌNH (theo ô cột B) ================= */
 function normBase(v){
   let n=v.split(/[\\/]/).pop().trim().replace(/\.(png|jpg|jpeg|webp)$/i,'');
-  if(!n.toUpperCase().startsWith(CFG.IMG_PREFIX)) n=CFG.IMG_PREFIX+'_'+n;
+  if(!n.toUpperCase().startsWith(CFG.IMG_PREFIX)&&!/^BigItemIcon_/i.test(n)) n=CFG.IMG_PREFIX+'_'+n;
   return n;
 }
 // Steyr TMP có 3-4 mã ở cột B: theo thứ tự trái -> phải: Normal, Dual, Mutation[, Charged] (3 mã mà mã thứ 3 là AWM/Charge => Normal, Dual, Charged)
@@ -828,6 +830,7 @@ function tmpLabels(name,bases){
   if(bases.length>1&&bases.every(b=>/guanxiaoyu(bl|gr)$/i.test(b)))return bases.map(b=>/bl$/i.test(b)?'Black List':'Global Risk');   // Umbrella-Guan Xiaoyu: ...BL = Black List, ...GR = Global Risk
   if(/plasma\s*knife/i.test(name||'')&&bases.length===2)return ['PVP','PVE'];   // Plasma Knife (2 mã): PVP, PVE theo thứ tự cột B
   if(bases.length===2&&/gatlinggun1$/i.test(bases[0])&&/gatlinggun2$/i.test(bases[1]))return ['Green','Purple'];   // Gatling Gun-Halloween: GatlingGun1 = Green, GatlingGun2 = Purple
+  if(/raging\s*bull/i.test(name||'')&&/judge?ment/i.test(name||'')&&bases.length===2&&bases.some(b=>/_pve/i.test(b)))return bases.map(b=>/_pve/i.test(b)?'PVE':'PVP');   // Raging Bull-Judgement (kể cả Infested Level 1-3 có đuôi _LV): mã có _PVE = PVE, còn lại = PVP
   if(bases.length>1&&bases.every(b=>/_lv(\d+|max)$/i.test(b)))return bases.map((_,k)=>'Level '+(k+1));   // mã đuôi _Lv1, _Lv2, _Lv3, _LvMax (vd KnockbackHammer) => Level 1 - 4 theo thứ tự cột B
   if(/invisible\s*assassin\s*sword/i.test(name||'')&&/master\s*hunter/i.test(name||'')&&bases.length===2)return ['Default','Phantom'];   // Invisible Assassin Sword-Master Hunter (2 mã): Default, Phantom theo thứ tự cột B
   if(/hyperion\s*gauntlet/i.test(name||'')&&bases.length===2)return ['Normal','PVE Charged'];   // Hyperion Gauntlet (2 mã): Normal, PVE Charged theo thứ tự cột B
@@ -1278,7 +1281,7 @@ $('grid').addEventListener('mousemove',e=>{
   const r=ROWS[+it.dataset.i];
   const rows=REGIONS.map((g,i)=>r.reg[i]?`<tr${r.rm[i]?' class="rm"':''}><td>${esc(g.name)}</td><td>${regHTML(r,i)}</td></tr>`:'').join('');
   const ids=[...new Set((r.members?r.members.flatMap(m=>m.row.imgs||[]):(r.imgs||[])).filter(Boolean))];   // nhận diện = cột B, bỏ phần đứng trước BUYWEAPON_INFO_
-  const idsHTML=ids.length?`<div class="tip-ids"${rows?'':' style="margin:0;padding:0;border:0"'}>${ids.map(x=>esc(x.split(/[\\/]/).pop().replace(/\.(png|jpg|jpeg|webp)$/i,'').replace(/^.*?BUYWEAPON_INFO_/i,''))).join('<br>')}</div>`:'';
+  const idsHTML=ids.length?`<div class="tip-ids"${rows?'':' style="margin:0;padding:0;border:0"'}>${ids.map(x=>esc(x.split(/[\\/]/).pop().replace(/\.(png|jpg|jpeg|webp)$/i,'').replace(/^.*?(?:BUYWEAPON_INFO_|BigItemIcon_)/i,''))).join('<br>')}</div>`:'';
   if(!rows){tip.style.display='none';return}   // chỉ hiện khu vực + tên ở khu vực đó (không hiện mã hình)
   tip.innerHTML=`<table>${rows}</table>`;
   tip.style.display='block';
@@ -1348,7 +1351,7 @@ function openPop(card,j){
   POP={vars,title:card._g&&card._g.title};
   $('ptgl').innerHTML=vars.length>1?vars.map((v,k)=>`<button type="button" data-j="${k}">${esc(v.label)}</button>`).join(''):'';
   const ids=[...new Set(vars.flatMap(v=>v.row.imgs||[]).filter(Boolean))];
-  const names=ids.map(x=>esc(sysName(x.split(/[\\/]/).pop().replace(/\.(png|jpg|jpeg|webp)$/i,'').replace(/^.*?BUYWEAPON_INFO_/i,''),AUTO_DATA)));
+  const names=ids.map(x=>esc(sysName(x.split(/[\\/]/).pop().replace(/\.(png|jpg|jpeg|webp)$/i,'').replace(/^.*?(?:BUYWEAPON_INFO_|BigItemIcon_)/i,''),AUTO_DATA)));
   // 1 mã: "System Name: <mã>" trên 1 dòng; nhiều mã: "System Name:" rồi xuống dòng liệt kê từng mã
   const note=[...new Set(vars.map(v=>v.row.note).filter(Boolean))].map(esc).join('<br>');   // câu ghi chú ở cột B (không phải mã hình)
   $('pyl').innerHTML='<span class="lb">System Name:</span>'+(note?' '+note:names.length>1?'<br>'+names.join('<br>'):' '+(names[0]||'(no image name)'));   // có câu ghi chú ở cột B => hiện câu đó thay cho mã
@@ -1408,7 +1411,7 @@ function autoFillRegions(headers, rows, data, opt) {
   const val = (row, i) => String(row[i] == null ? '' : row[i]).replace(/[̵̶]/g, '').trim();
 
   // 1) tìm mã cho từng dòng
-  const _codesOf = row => String(row[imgCol] || '').split(/[,;\n|]+/).map(t => t.trim().replace(/\.(png|jpe?g|webp)$/i, '').replace(/^.*?BUYWEAPON_INFO_/i, '').toLowerCase()).filter(Boolean).flatMap(_dashV);
+  const _codesOf = row => String(row[imgCol] || '').split(/[,;\n|]+/).map(t => t.trim().replace(/\.(png|jpe?g|webp)$/i, '').replace(/^.*?(?:BUYWEAPON_INFO_|BigItemIcon_)/i, '').toLowerCase()).filter(Boolean).flatMap(_dashV);
   /* mã có đuôi khu vực (vd LuckyGrenade_VN, AK47-Halloween_WEBR): mã đầy đủ không có trong dữ liệu => dùng mã gốc cho đúng khu vực ở đuôi */
   const _RC = { China: 'cn', Vietnam: 'vn', Brazil: 'br', West: 'we', Philippines: 'ph' };
   const _sfx = (r, c) => { const sm = c.match(/^(.+?)_((?:cn|vn|br|we|ph)+|w)$/); return sm && _RC[r] && (sm[2] === 'w' ? ['we'] : sm[2].match(/../g)).includes(_RC[r]) ? sm[1] : null; };   // đuôi _W = West
@@ -1442,7 +1445,7 @@ function autoFillRegions(headers, rows, data, opt) {
     }
     // BF005: mã cột B = BigIconName / StandardName -> WeaponIndex (chính xác nhất, theo từng khu vực)
     const nsPick = new Set();
-    const icon = new Map(), codesB = String(row[imgCol] || '').split(/[,;\n|]+/).map(t => t.trim().replace(/\.(png|jpe?g|webp)$/i, '').replace(/^.*?BUYWEAPON_INFO_/i, '').toLowerCase()).filter(Boolean).flatMap(_dashV);
+    const icon = new Map(), codesB = String(row[imgCol] || '').split(/[,;\n|]+/).map(t => t.trim().replace(/\.(png|jpe?g|webp)$/i, '').replace(/^.*?(?:BUYWEAPON_INFO_|BigItemIcon_)/i, '').toLowerCase()).filter(Boolean).flatMap(_dashV);
     for (const { r } of cols) {
       const m = data.icon && data.icon[r]; if (!m) continue;
       _nsHit = false;
@@ -1463,7 +1466,7 @@ function autoFillRegions(headers, rows, data, opt) {
       for (const c of codesB) { const hit = m[c] || m[c.replace(/_nm$/, '')]; if (hit) { byCode.set(r, hit[0]); break } }
     }
     // tên hình cột B (bỏ BUYWEAPON_INFO_) thường trùng tên nội bộ _NAME trong CSV (yếu hơn cột A vì 1 hình có thể dùng chung nhiều dòng)
-    String(row[imgCol] || '').split(/[,;\n|]+/).map(t => t.trim().replace(/^.*?BUYWEAPON_INFO_/i, '')).filter(Boolean).forEach(im => {
+    String(row[imgCol] || '').split(/[,;\n|]+/).map(t => t.trim().replace(/^.*?(?:BUYWEAPON_INFO_|BigItemIcon_)/i, '')).filter(Boolean).forEach(im => {
       const hits = new Map();   // mã -> số khu vực khớp
       for (const { r } of cols) { const ks = new Set(); for (const z of [im, im.replace(/_(NM|RU|VN|BR|PH|WE|VNWE|CN|TW|JP|KR|ID|EU|ES|GC|SC|GL)$/i, '')]) { const h = idx[r].get(AUTO_NORM(z)); if (h) h.forEach(k => ks.add(k)) } ks.forEach(k => { hits.set(k, (hits.get(k) || 0) + 1); mark(k, r) }) }
       hits.forEach((c, k) => add(k, 1 + c * 0.1));
@@ -1534,7 +1537,7 @@ function autoFillRegions(headers, rows, data, opt) {
    Ô khu vực đã ghi tay ở dòng tích hợp vẫn được giữ; chỉ thay ô trống / ô tự điền. Mã đuôi _NGB cũng khớp với _NG. */
 function inheritIntegrated(rows, opt){
   const from = opt.from, to = opt.to, imgCol = opt.imgCol == null ? 1 : opt.imgCol;
-  const codesOf = r => String(r[imgCol] || '').split(/[,;\n|]+/).map(t => t.trim().replace(/\.(png|jpe?g|webp)$/i, '').replace(/^.*?BUYWEAPON_INFO_/i, '').toLowerCase()).filter(Boolean);
+  const codesOf = r => String(r[imgCol] || '').split(/[,;\n|]+/).map(t => t.trim().replace(/\.(png|jpe?g|webp)$/i, '').replace(/^.*?(?:BUYWEAPON_INFO_|BigItemIcon_)/i, '').toLowerCase()).filter(Boolean);
   const owner = new Map();
   rows.forEach(r => codesOf(r).slice(1).forEach(k => { if (!owner.has(k)) owner.set(k, r); }));
   let n = 0;
@@ -1556,12 +1559,13 @@ function inheritIntegrated(rows, opt){
    Ô đã ghi tay trong Sheet vẫn giữ nguyên. CODE_ALIAS: mã không có món riêng trong ItemXX.csv -> mã của món chứa nó. */
 const CODE_ALIAS = {
   stimrevolver_ragingbull_gun: 'heartstimulater',            // Stimulator Revolver nằm trong Heart Stimulator Sword
-  stimrevolver_astronaut: 'heartstimulater_astronaut'
+  stimrevolver_astronaut: 'heartstimulater_astronaut',
+  c4_seraphina: 'c4_renewal_seraphina'                       // C4-Cursed Coffin: BF005 dùng BigIconName C4_Renewal_Seraphina
 };
 function multiCodeNames(rows, data, opt){
   const from = opt.from, to = opt.to, imgCol = opt.imgCol == null ? 1 : opt.imgCol, headers = opt.headers || [];
   if (!data || !data.regions) return 0;
-  const codesOf = r => [...new Set(String(r[imgCol] || '').split(/[,;\n|]+/).map(t => t.trim().replace(/\.(png|jpe?g|webp)$/i, '').replace(/^.*?BUYWEAPON_INFO_/i, '').toLowerCase()).filter(Boolean))];
+  const codesOf = r => [...new Set(String(r[imgCol] || '').split(/[,;\n|]+/).map(t => t.trim().replace(/\.(png|jpe?g|webp)$/i, '').replace(/^.*?(?:BUYWEAPON_INFO_|BigItemIcon_)/i, '').toLowerCase()).filter(Boolean))];
   const cols = [];
   for (let i = from; i <= to && i < headers.length; i++){
     const h = String(headers[i] || '').replace(/[̵̶]/g, '').trim().toLowerCase();
@@ -1620,7 +1624,7 @@ function levelNames(rows, data, opt){
   rows.forEach(row => {
     const lm = String(row[nameCol] || '').match(/\b(?:level|lv\.?)\s*(\d+)\b/i);
     const L = lm ? +lm[1] : 1;   // không ghi Level => cấp 1 (chỉ đổi khi mã cột B dùng chung cho nhiều cấp, vd AK47_Beast_A_Piece)
-    const c0 = String(row[imgCol] || '').split(/[,;\n|]+/)[0].trim().replace(/\.(png|jpe?g|webp)$/i, '').replace(/^.*?BUYWEAPON_INFO_/i, '').toLowerCase();
+    const c0 = String(row[imgCol] || '').split(/[,;\n|]+/)[0].trim().replace(/\.(png|jpe?g|webp)$/i, '').replace(/^.*?(?:BUYWEAPON_INFO_|BigItemIcon_)/i, '').toLowerCase();
     if (!c0) return;
     const bases = [...new Set([c0, c0.replace(/_piece$/, '')])].flatMap(b => [b, b.replace(/-/g, '_'), b.replace(/_/g, '-')]);
     for (const {i, r} of cols){
@@ -1660,10 +1664,10 @@ function bfNameFallback(rows, data, opt){
   let n = 0;
   rows.forEach(row => {
     if (cols.some(({i}) => String(row[i] == null ? '' : row[i]).trim())) return;
-    const cs = String(row[imgCol] || '').split(/[,;\n|]+/).map(t => t.trim().replace(/\.(png|jpe?g|webp)$/i, '').replace(/^.*?BUYWEAPON_INFO_/i, '').toLowerCase()).filter(Boolean);
+    const cs = String(row[imgCol] || '').split(/[,;\n|]+/).map(t => t.trim().replace(/\.(png|jpe?g|webp)$/i, '').replace(/^.*?(?:BUYWEAPON_INFO_|BigItemIcon_)/i, '').toLowerCase()).filter(Boolean);
     for (const {i, r} of cols){
       const m = data.bfname[r] || {};
-      const names = [...new Set(cs.map(c => m[c] || m[c.replace(/_nm$/, '')]).filter(Boolean))];
+      const names = [...new Set(cs.map(c => m[c] || m[c.replace(/_nm$/, '')] || m[CODE_ALIAS[c]]).filter(Boolean))];   // CODE_ALIAS: mã cột B khác BigIconName (vd C4_Seraphina)
       if (names.length){ row[i] = names.join(', '); (row.auto || (row.auto = new Set())).add(i); n++; }
     }
   });
