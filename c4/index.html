@@ -408,6 +408,8 @@ const SCOPE_IDX = Object.fromEntries(Object.entries(SCOPE_DATA).map(([k,v])=>[k.
 const SC_SUF=['_Scope','_Scope2','_Scope_2','_Scope3','_Scope_3','_Scope4','_Scope_4'];
 /* SCOPE ÉP THEO MÃ CỘT B (ưu tiên hơn cột SCOPE trong Sheet): mã (bỏ BUYWEAPON_INFO_) -> tên trước _Scope.
    Trang tìm <tên>_Scope, _Scope2, _Scope3, _Scope4 (có hình nào hiện nút đó). */
+/* Steyr TMP-Allrounder (mọi bản): có mã chế độ AWM (vd AWM_Allrounder, SG_AWM_Allrounder) => nút SCOPE dùng Scope_4 (ZoomTargetType 4 trong BF005) */
+const SCOPE_AWM_RE=/(^|_)AWM_Allrounder/i, SCOPE_AWM_FILE='Scope_4';
 const SCOPE_FORCE={
   'm82a1_ironbeast2':'M82A1_IronBeast2',            // Barrett M82A1-Transformers 2
   'm82a1_ironbeast2_noblegold':'M82A1_IronBeast2_NobleGold'   // Barrett M82A1-Transformers 2 Noble Gold (scope riêng _NobleGold)
@@ -427,6 +429,7 @@ function scopeOf(r,imgs){
   if(f.length){add(f.flatMap(x=>[strip(x),...SC_SUF.map(s=>scBase(x)+s)]));return G}   // cột F: chỉ dùng tên điền tay
   const codes=[...new Set(imgs.map(t=>strip(t.split(/[\\/]/).pop()).replace(/^.*?(?:BUYWEAPON_INFO_|BigItemIcon_)/i,'')).filter(Boolean))];
   codes.forEach(c=>add(SC_SUF.map(s=>c+s)));                                   // mã cột B = tên trước _Scope
+  if(codes.some(c=>SCOPE_AWM_RE.test(c)))add([SCOPE_AWM_FILE]);                // Allrounder (TMP + chế độ AWM): không có scope riêng => Scope_4 (ZoomTargetType 4)
   if(!CFG.SCOPE_STRICT){
     codes.forEach(c=>{const c2=c.replace(/_nm$/i,'');if(c2!==c)add(SC_SUF.map(s=>c2+s))});
     codes.forEach(c=>{const v=SCOPE_IDX[c.toLowerCase()];if(v)add([v])});

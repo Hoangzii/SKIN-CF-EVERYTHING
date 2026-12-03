@@ -1151,6 +1151,8 @@ function memberCard(m, i){
    Cột SCOPE ghi tay => dùng đúng tên đó; trống => mã cột B + _Scope / _Scope2 / _Scope_2. Có hình mới hiện nút SCOPE. */
 const SC_SUF = ['_Scope', '_Scope2', '_Scope_2', '_Scope3', '_Scope_3', '_Scope4', '_Scope_4'];
 /* SCOPE ÉP THEO MÃ CỘT B (ưu tiên hơn cột SCOPE): mã (bỏ BUYWEAPON_INFO_) -> tên trước _Scope */
+/* Steyr TMP-Allrounder (mọi bản): có mã chế độ AWM => nút SCOPE dùng Scope_4 (ZoomTargetType 4) */
+const SCOPE_AWM_RE = /(^|_)AWM_Allrounder/i, SCOPE_AWM_FILE = 'Scope_4';
 const SCOPE_FORCE = {
   'm82a1_ironbeast2': 'M82A1_IronBeast2',            // Barrett M82A1-Transformers 2
   'm82a1_ironbeast2_noblegold': 'M82A1_IronBeast2_NobleGold'   // Barrett M82A1-Transformers 2 Noble Gold
@@ -1164,6 +1166,7 @@ function scopeGroups(w){
   const f = w.scopeF.split(/[,;\n|]+/).map(x => x.trim()).filter(Boolean);
   if (f.length){ add(f.flatMap(x => [strip(x), ...SC_SUF.map(sf => scBase(x) + sf)])); return G; }
   [...new Set(w.codes.map(c => strip(String(c).split(/[\\/]/).pop()).replace(/^.*?(?:BUYWEAPON_INFO_|BigItemIcon_)/i, '')).filter(Boolean))].forEach(c => add(SC_SUF.map(sf => c + sf)));
+  if (w.codes.some(c => SCOPE_AWM_RE.test(String(c).replace(/^.*?(?:BUYWEAPON_INFO_|BigItemIcon_)/i, '')))) add([SCOPE_AWM_FILE]);   // Allrounder: Scope_4
   return G;
 }
 const SC_CACHE = new Map();
