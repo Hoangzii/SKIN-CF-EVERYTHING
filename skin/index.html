@@ -109,6 +109,9 @@ label.chk{display:flex;align-items:center;gap:6px;font-size:14px;cursor:pointer}
 #pop .preg td:first-child{text-align:right;font-weight:700;white-space:nowrap}
 #pop .preg td.sep{padding:0 12px;color:var(--sub)}
 #pop .preg tr.rm td{color:var(--sub);text-decoration:line-through}
+/* Cancelled / Delayed: gạch ngang + làm mờ */
+#pop .preg tr.off td,#tip tr.off td{text-decoration:line-through;text-decoration-thickness:2px;opacity:.38;filter:blur(.3px)}
+#pop .preg tr.off td.sep{text-decoration:none}
 #pop .pyl{width:0;min-width:100%;box-sizing:border-box;background:#000;color:#fbdf89;padding:12px 22px;font-size:14px;font-weight:700;line-height:1.7;text-align:left;word-break:break-all}
 #pop .pyl .lb{color:#fff}
 .item{cursor:pointer}
@@ -628,7 +631,7 @@ $('grid').addEventListener('mousemove',e=>{
   const it=e.target.closest('.item');
   if(!it)return;
   const r=ROWS[+it.dataset.i];
-  const rows=REGIONS.map((g,i)=>r.reg[i]?`<tr${r.rm[i]?' class="rm"':''}><td>${esc(g.name)}</td><td>${esc((r.disp&&r.disp[i])||r.reg[i])}</td></tr>`:'').join('');
+  const rows=REGIONS.map((g,i)=>r.reg[i]?`<tr${(c=>c?` class="${c}"`:'')([r.rm[i]?'rm':'',/\b(cancel+ed|delayed)\b/i.test((r.disp&&r.disp[i])||r.reg[i])?'off':''].filter(Boolean).join(' '))}><td>${esc(g.name)}</td><td>${esc((r.disp&&r.disp[i])||r.reg[i])}</td></tr>`:'').join('');
   if(!rows){tip.style.display='none';return}
   const ids=uniq(r.imgs);   // nhận diện = cột B (bỏ tiền tố BUYWEAPON_INFO_)
   const cut=new RegExp('^.*?'+CFG.STRIP_PREFIX.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i');
@@ -665,6 +668,7 @@ function popPic(j){
   $('ppic').innerHTML=img;   // chỉ hình cột IMAGE, không có lớp skin/tag/badge
   $('ptgl').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.j===j));
 }
+const OFF_RE=/\b(cancel+ed|delayed)\b/i;
 function openPop(r,j){
   POPROW=r;tip.style.display='none';sp.style.display='none';
   $('ptitle').textContent=r.name;
@@ -673,7 +677,8 @@ function openPop(r,j){
     const i=REGIONS.findIndex(g=>g.name.trim().toLowerCase()===n.toLowerCase());
     const has=i>=0&&r.reg[i];
     const v=has?esc((r.disp&&r.disp[i])||r.reg[i]):'–';
-    return `<tr${has&&r.rm[i]?' class="rm"':''}><td>${esc(n)}</td><td class="sep">|</td><td>${v}</td></tr>`;
+    const cls=[has&&r.rm[i]?'rm':'',has&&OFF_RE.test(v)?'off':''].filter(Boolean).join(' ');
+    return `<tr${cls?` class="${cls}"`:''}><td>${esc(n)}</td><td class="sep">|</td><td>${v}</td></tr>`;
   }).join('');
   $('preg').innerHTML=`<table>${rows}</table>`;
   const cut=new RegExp('^.*?'+CFG.STRIP_PREFIX.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i');
