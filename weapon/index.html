@@ -124,7 +124,7 @@ label.chk{display:flex;align-items:center;gap:6px;font-size:14px;cursor:pointer}
 <div class="ver" id="ver">Đang tải dữ liệu…</div>
 
 <div class="bar">
-  <input type="text" id="q" placeholder="Tìm tên vũ khí (mọi khu vực)…">
+  <input type="text" id="q" placeholder="Tìm tên vũ khí hoặc mã BUYWEAPON_INFO…">
   <button class="pri" id="btnSearch">Search</button>
   <button id="btnReset">Reset</button>
 </div>
@@ -1223,7 +1223,8 @@ function filtered(){
     if(F.badge&&!r.badges.includes(F.badge))return false;
     if(reg>=0&&!r.reg[reg])return false;                  // có ở khu vực đang chọn
     if(reg>=0&&F.unique&&r.reg.some((x,i)=>i!==reg&&x))return false; // chỉ có ở khu vực này
-    if(q&&![r.name,...r.reg].some(x=>x.toLowerCase().includes(q)))return false;
+    if(q){const qq=q.replace(/\.(png|jpe?g|webp)$/,'').replace(/^(buyweapon_info_|bigitemicon_)/,'');   // tìm theo tên, khu vực, hoặc mã hình cột B (có / không có BUYWEAPON_INFO_ đều được)
+      if(![r.name,...r.reg,String(r.raw[CFG.COL.image]||'')].some(x=>String(x||'').toLowerCase().includes(qq)))return false}
     return true;
   };
   return ROWS.filter(r=>r.members?r.members.some(m=>pass(m.row)):pass(r));
