@@ -61,6 +61,11 @@
   #cats button{background:none;border:0;border-bottom:3px solid transparent;padding:8px 14px;font:600 14px 'Lexend',sans-serif;color:var(--sub,#666);cursor:pointer}
   #cats button:hover{color:var(--blue)}
   #cats button.on{color:var(--blue);border-bottom-color:var(--blue)}
+  #az{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:-4px auto 14px;max-width:1200px}
+  #az button{min-width:30px;height:28px;padding:0 6px;border:1px solid var(--line);border-radius:6px;background:#fff;font:600 13px 'Lexend',sans-serif;color:var(--sub,#666);cursor:pointer}
+  #az button:hover:not(:disabled):not(.on){color:var(--blue);border-color:var(--blue)}
+  #az button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+  #az button:disabled{opacity:.3;cursor:default}
   .rbtn{height:30px;padding:0 14px;background:var(--card);border:1px solid var(--blue);border-radius:4px;color:var(--blue);font:600 12px 'Lexend',sans-serif;cursor:pointer;transition:.15s}
   .rbtn:hover{background:var(--label)}
   .rbtn.on{background:var(--blue);color:#fff}
@@ -152,6 +157,7 @@
     <button class="btn" id="reset" type="button">Reset</button>
   </div>
   <div id="cats"></div>
+  <div id="az"></div>
   <div id="list" class="grid"></div>
   <div class="pager" id="pager"></div>
 </div>
@@ -1068,6 +1074,8 @@ function fitRegions(root){
 const PER_PAGE = 20;                          // 5 cột x 4 hàng
 let curPage = 1;
 let CUR_CAT = (CONFIG.SET_TABS || [])[0] || '';
+let CUR_AZ = '';   // hàng chữ cái A–Z: '' = tất cả, '#' = bắt đầu bằng số
+const azOf = s => { const c = (norm(s.name).match(/[a-z0-9]/) || [''])[0].toUpperCase(); return /[0-9]/.test(c) ? '#' : c; };
 const setKey = n => norm(String(n)).replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '');
 function catOf(s){
   const k = setKey(s.base || s.name);
@@ -1086,12 +1094,20 @@ function renderCats(){
   if (!tabs.includes(CUR_CAT)) CUR_CAT = tabs[0] || '';
   $('cats').innerHTML = tabs.map(c => `<button type="button" data-c="${attr(c)}"${!searching && CUR_CAT === c ? ' class="on"' : ''}>${html(c)}</button>`).join('');
 }
-$('cats').onclick = e => { const b = e.target.closest('button'); if (!b) return; CUR_CAT = b.dataset.c; $('search').value = ''; renderCats(); renderList(true); };
+$('cats').onclick = e => { const b = e.target.closest('button'); if (!b) return; CUR_CAT = b.dataset.c; CUR_AZ = ''; $('search').value = ''; renderCats(); renderList(true); };
+function renderAZ(base){
+  const has = new Set(base.map(azOf));
+  $('az').innerHTML = `<button type="button" data-l=""${CUR_AZ ? '' : ' class="on"'}>All</button>` +
+    ['#', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(l => `<button type="button" data-l="${l}"${CUR_AZ === l ? ' class="on"' : ''}${has.has(l) ? '' : ' disabled'} title="${l === '#' ? 'Bắt đầu bằng số' : 'Bắt đầu bằng chữ ' + l}">${l === '#' ? '0–9' : l}</button>`).join('');
+}
+$('az').onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; CUR_AZ = CUR_AZ === b.dataset.l ? '' : b.dataset.l; renderList(true); };
 function renderList(resetPage){
   if (resetPage) curPage = 1;
   const q = norm($('search').value).trim();
-  const sets = SETS.filter(s => q ? (norm(s.name).includes(q) || norm(s.extraRaw).includes(q)) : (!CUR_CAT || s.cat === CUR_CAT));   // đang tìm => tìm trong mọi nhóm
-  renderCats();
+  const base = SETS.filter(s => q ? (norm(s.name).includes(q) || norm(s.extraRaw).includes(q)) : (!CUR_CAT || s.cat === CUR_CAT));   // đang tìm => tìm trong mọi nhóm
+  if (CUR_AZ && !base.some(s => azOf(s) === CUR_AZ)) CUR_AZ = '';
+  const sets = CUR_AZ ? base.filter(s => azOf(s) === CUR_AZ) : base;   // lọc theo chữ cái đầu
+  renderCats(); renderAZ(base);
   const pages = Math.max(1, Math.ceil(sets.length / PER_PAGE));
   if (curPage > pages) curPage = pages;
   const slice = sets.slice((curPage - 1) * PER_PAGE, curPage * PER_PAGE);
@@ -1327,7 +1343,7 @@ document.addEventListener('keydown', e => {
 });
 $('search').oninput = renderList;
 $('go').onclick = renderList;
-$('reset').onclick = () => { $('search').value = ''; CUR_CAT = (CONFIG.SET_TABS || [])[0] || ''; renderList(true); };
+$('reset').onclick = () => { $('search').value = ''; CUR_AZ = ''; CUR_CAT = (CONFIG.SET_TABS || [])[0] || ''; renderList(true); };
 
 /* ---------------- khởi chạy ---------------- */
 async function init(){
