@@ -438,6 +438,17 @@ function _dashAlias(data){
   if (!data || data.__dash) return; data.__dash = true;
   ['icon', 'code', 'bfname'].forEach(t => Object.values(data[t] || {}).forEach(m => Object.keys(m).forEach(k => { const u = k.replace(/-/g, '_'); if (u !== k && !m[u]) m[u] = m[k]; })));
 }
+/* PC CAFE: bản PC Cafe bên China là món riêng (tên có "网吧特权") nhưng CFQQ dùng CHUNG BUYWEAPON_INFO với súng gốc (không có đuôi _PC).
+   Dòng tên có "PC Cafe" => chỉ nhận tên PC Cafe / 网吧; khu vực không có bản PC Cafe => để trống. Dòng súng gốc => bỏ qua tên PC Cafe. */
+const PC_ROW = n => /\bpc\s*caf[eé]\b/i.test(String(n || ''));
+const PC_NAME_RE = /网吧|\bpc\s*caf[eé]\b|pccafe/i;
+function pcKeys(regsR, keys, pc){
+  if (!keys) return keys;
+  const isPc = k => (regsR[k] || []).some(n => PC_NAME_RE.test(n));
+  if (pc) return keys.filter(isPc);
+  const non = keys.filter(k => !isPc(k));
+  return non.length ? non : keys;
+}
 function autoFillRegions(headers, rows, data, opt) {
   opt = opt || {};
   _dashAlias(data);
@@ -554,7 +565,7 @@ function autoFillRegions(headers, rows, data, opt) {
 
   let filled = 0, unresolved = 0;
   rows.forEach((row, n) => {
-    const x = info[n];
+    const x = info[n], pcRow = PC_ROW(row[nameCol]);
     for (const i of x.blocked) row[i] = '';
     // Mã cột B KHÔNG có trong BF005 / mã nội bộ của khu vực nào (vd skin riêng China như Balisong_LuminousEdge_GC) => bỏ qua, không đoán theo tên
     if (!x.keys.length && !x.icon.size && !x.byCode.size) { unresolved++; return }
@@ -572,9 +583,10 @@ function autoFillRegions(headers, rows, data, opt) {
       // có khớp BF005 ở khu vực này => chọn trong các mã BF005 (điểm cao nhất, hoà thì mã nhỏ nhất); không có => cách cũ
       const top = a => a && a.slice().sort((p, q) => (x.score.get(q) || 0) - (x.score.get(p) || 0) || (+p) - (+q)).find(k => regs[r][k]);
       const ik = x.icon.get(r);
-      const k = top(x.exact.get(r)) || (ik && ik.slice().sort((a, b) => (x.score.get(b) || 0) - (x.score.get(a) || 0) || (+a) - (+b)).find(k => regs[r][k]))
-        || x.keys.find(k => regs[r][k]) || x.all.find(k => regs[r][k] && x.ev.get(k) && x.ev.get(k).has(r));
-      const nmC = !x.exact.get(r) && !ik && x.byCode.get(r);   // mã nội bộ ưu tiên hơn cách đoán theo tên
+      const pk = a => pcKeys(regs[r], a, pcRow);
+      const k = top(pk(x.exact.get(r))) || (ik && pk(ik).slice().sort((a, b) => (x.score.get(b) || 0) - (x.score.get(a) || 0) || (+a) - (+b)).find(k => regs[r][k]))
+        || pk(x.keys).find(k => regs[r][k]) || pk(x.all).find(k => regs[r][k] && x.ev.get(k) && x.ev.get(k).has(r));
+      const nmC = !pcRow && !x.exact.get(r) && !ik && x.byCode.get(r);   // mã nội bộ ưu tiên hơn cách đoán theo tên
       if (!k && !nmC) continue;
       row[i] = nmC || regs[r][k][0];
       (row.auto || (row.auto = new Set())).add(i);
@@ -596,7 +608,7 @@ function inheritIntegrated(rows, opt){
   rows.forEach(r => {
     let src = null;
     for (const k of codesOf(r)){ const s = owner.get(k) || owner.get(k.replace(/_ngb$/, '_ng')); if (s && s !== r){ src = s; break; } }
-    if (!src) return;
+    if (!src || PC_ROW(src[0]) !== PC_ROW(r[0])) return;   // súng gốc và bản PC Cafe không lấy tên của nhau
     for (let i = from; i <= to; i++){
       const v = String(src[i] == null ? '' : src[i]).trim(), cur = String(r[i] == null ? '' : r[i]).trim();
       if (!v || (cur && !(r.auto && r.auto.has(i)))) continue;
@@ -628,9 +640,9 @@ function multiCodeNames(rows, data, opt){
     c = CODE_ALIAS[c] || c;
     const regs = data.regions[r] || {}, ic = (data.icon && data.icon[r]) || {}, cd = (data.code && data.code[r]) || {};
     for (const x of [c, c.replace(/_nm$/, '')]){
-      const ks = (ic[x] || []).filter(k => regs[k]).sort((a, b) => (+a) - (+b));
+      const ks = pcKeys(regs, (ic[x] || []).filter(k => regs[k]), nameOf.pc).sort((a, b) => (+a) - (+b));
       if (ks.length) return regs[ks[0]][0];
-      if (cd[x] && cd[x][0]) return cd[x][0];
+      if (!nameOf.pc && cd[x] && cd[x][0]) return cd[x][0];
     }
     return '';
   };
@@ -642,6 +654,7 @@ function multiCodeNames(rows, data, opt){
     for (const {i, r} of cols){
       const cur = String(row[i] == null ? '' : row[i]).trim();
       if (cur && !(row.auto && row.auto.has(i))) continue;          // ô ghi tay: giữ
+      nameOf.pc = PC_ROW(row[0]);
       const names = [...new Set(cs.map(c => nameOf(r, c)).filter(Boolean))];
       if (names.length >= 2 || (names.length === 1 && !cur)){
         row[i] = names.join(', '); (row.auto || (row.auto = new Set())).add(i); n++;
@@ -715,7 +728,7 @@ function bfNameFallback(rows, data, opt){
   }
   let n = 0;
   rows.forEach(row => {
-    if (cols.some(({i}) => String(row[i] == null ? '' : row[i]).trim())) return;
+    if (PC_ROW(row[0]) || cols.some(({i}) => String(row[i] == null ? '' : row[i]).trim())) return;
     const cs = String(row[imgCol] || '').split(/[,;\n|]+/).map(t => t.trim().replace(/\.(png|jpe?g|webp)$/i, '').replace(/^.*?(?:BUYWEAPON_INFO_|BigItemIcon_)/i, '').toLowerCase()).filter(Boolean);
     for (const {i, r} of cols){
       const m = data.bfname[r] || {};
@@ -920,7 +933,7 @@ function buildMergeGroups(){
       let j = -1, len = -1;
       ru.tokens.forEach((t, k) => { if (t && base.includes(t) && t.length > len){ j = k; len = t.length; } });
       if (j < 0) continue;
-      const stem = base.replace(ru.tokens[j], '').toLowerCase(), key = ri + '|' + stem;
+      const stem = base.replace(ru.tokens[j], '').toLowerCase() + (PC_ROW(w.name) ? '|pc' : ''), key = ri + '|' + stem;   // bản PC Cafe (chung mã ảnh) không gộp vào súng gốc
       let g = byKey.get(key);
       if (!g){ g = {ru, stem, members: []}; byKey.set(key, g); }
       if (g.members.some(m => m.j === j)) return;
@@ -932,7 +945,7 @@ function buildMergeGroups(){
   byKey.forEach(g => { const e = g.ru.tokens.indexOf(''); if (e >= 0){ if (!defs.has(g.stem)) defs.set(g.stem, []); defs.get(g.stem).push(g); } });
   rows.forEach(w => {
     if (of.has(w)) return;
-    const gs = defs.get(baseOf(w.codes[0]).toLowerCase());
+    const gs = defs.get(baseOf(w.codes[0]).toLowerCase() + (PC_ROW(w.name) ? '|pc' : ''));
     if (!gs) return;
     const g = gs.find(x => { const e = x.ru.tokens.indexOf(''); return !x.members.some(m => m.j === e); });
     if (!g) return;
