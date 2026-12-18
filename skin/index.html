@@ -172,6 +172,7 @@ label.chk{display:flex;align-items:center;gap:6px;font-size:14px;cursor:pointer}
 <script src="../weapon/hudattr.js" onerror="void 0"></script>
 <script src="../weapon/hudcharge.js" onerror="void 0"></script>
 <script src="HUD/ICON/index.js" onerror="void 0"></script>
+<script src="vvipname.js" onerror="void 0"></script>
 <script>
 /* ================= CẤU HÌNH ================= */
 const CFG = {
@@ -427,7 +428,18 @@ function build(headers,items){
       reg:regs.map(x=>x.text),disp:regs.map(x=>x.disp),
       rm:regs.map((x,k)=>x.removed||(REGIONS[k].closed&&!!x.text))
     };
-  });  mergeVariants();
+  });  nutNames();mergeVariants();
+}
+/* tên 5 khu vực lấy từ VVIPSkinWeaponShift.nut (skin/VVIPSkinWeaponShift_WORLD -> skin/vvipname.js, theo mã StandardName ở cột ảnh);
+   khu vực nào file .nut không có mã => giữ tên trong Google Sheet */
+const NUT_REG={china:'CN',vietnam:'VN',brazil:'BR',west:'WE',philippines:'PH'};
+function nutNames(){
+  const V=window.VVIP_NAME;if(!V)return;
+  for(const r of ROWS){
+    const ks=r.imgs.map(c=>String(c).replace(/^.*?BUYWEAPON_INFO_/i,'').replace(/\.(png|jpe?g|webp)$/i,'').trim().toLowerCase());
+    REGIONS.forEach((g,i)=>{const rc=NUT_REG[String(g.name).trim().toLowerCase()];if(!rc)return;
+      for(const k of ks){const n=V[k]&&V[k][rc];if(n){r.reg[i]=n;r.disp[i]=n;r.rm[i]=false;if(r.segs)r.segs[i]=null;r.nut=1;break}}});
+  }
 }
 
 /* ================= HÌNH ẢNH ================= */
