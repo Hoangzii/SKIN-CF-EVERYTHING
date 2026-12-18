@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[NHÁP .nut] Alternate Skin</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f5f5;--card:#fff;--tx:#111;--sub:#555;--line:#d9d9d9;--accent:#1677ff;--label:#99ccff;--label-tx:#111;--scope-bg:#000}
+@media(prefers-color-scheme:dark){:root{--bg:#141414;--card:#1f1f1f;--tx:#eee;--sub:#aaa;--line:#3a3a3a;--label:#2b4a73;--label-tx:#fff}}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Lexend',system-ui,sans-serif;background:var(--bg);color:var(--tx);padding:20px 16px 40px}
+h1{text-align:center;margin:6px 0 2px;font-size:26px;font-weight:700}
+.ver:empty{display:none}
+.ver{text-align:center;color:var(--sub);font-size:13px;margin-bottom:14px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:10px auto;max-width:1300px}
+.bar input[type=text]{width:min(420px,100%);padding:8px 12px}
+input,select,button{font-family:inherit;font-size:13px;padding:7px 10px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--tx)}
+select{min-width:140px;max-width:220px}
+button{cursor:pointer}
+button.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+label.chk{display:flex;align-items:center;gap:6px;font-size:14px;cursor:pointer}
+#filters{flex-wrap:nowrap;overflow-x:auto;max-width:1600px;justify-content:stretch;align-items:center}
+#filters select{flex:1 1 0;min-width:0;max-width:none}
+#filters label.chk{flex:none;white-space:nowrap}
+#filters .tsel{flex:1 1 0;min-width:0;position:relative;padding:7px 28px 7px 10px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--tx);font-size:13px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;user-select:none}
+#filters .tsel::after{content:'▾';position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--sub)}
+#tm{position:fixed;z-index:70;display:none;align-items:flex-start;font-size:13px}
+#tm.on{display:flex}
+#tm .p1,#tm .p2{background:var(--card);color:var(--tx);border:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.25);max-height:70vh;overflow-y:auto;min-width:150px}
+#tm .p2{display:none;margin-left:-1px}
+#tm .mi{display:flex;justify-content:space-between;gap:14px;padding:7px 12px;cursor:pointer;white-space:nowrap}
+#tm .mi:hover,#tm .mi.act{background:var(--accent);color:#fff}
+#tm .mi .ar{font-size:9px;opacity:.7;align-self:center}
+
+.grid{--gap:14px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--gap);max-width:1600px;margin:18px auto}
+.item{background:var(--card);border-top:3px solid var(--label);border-radius:2px;padding:10px 8px 0;display:flex;flex-direction:column;align-items:center;min-height:124px;position:relative;box-shadow:0 1px 3px rgba(0,0,0,.08);transition:transform .12s,box-shadow .12s}
+.item:hover{transform:translateY(-2px);box-shadow:0 4px 10px rgba(0,0,0,.18);border-top-color:var(--accent)}
+.item .pic{position:relative;height:100px;width:100%;display:flex;align-items:center;justify-content:center}
+.item img.w{max-width:100%;max-height:100px;object-fit:contain}
+.item .noimg{font-size:11px;color:var(--sub)}
+
+/* ---- Lớp hình phủ lên ảnh vũ khí (đổi vị trí tại CFG.LAYERS: pos = L-tl / L-tr / L-bl / L-br) ---- */
+.ly{position:absolute;display:flex;gap:3px;z-index:1}
+.ly img{display:block;object-fit:contain}
+.ly img.bd{height:22px}
+.L-tl{left:-8px;top:-10px}   .L-tl img{height:38px}      /* góc trên-trái  : dải skin tag (cột G)  - sát mép trái/trên thẻ */
+.L-tr{right:-5px;top:-7px}  .L-tr img{height:22px}      /* góc trên-phải  : badges (cột H)       */
+.L-bl{left:8px;bottom:6px}.L-bl img{height:28px}      /* góc dưới-trái  : skin (cột F) - đổi height để to/nhỏ hơn */
+.L-br{right:0;bottom:0}.L-br img{height:22px}
+
+/* ---- Nút SCOPE ---- */
+.scopebtn{position:absolute;right:-2px;bottom:6px;z-index:2;font-size:10px;line-height:1;padding:4px 9px;border:1px solid #8fa0cf;border-radius:3px;background:#2c3e75;color:#fff;font-weight:600;letter-spacing:.4px}
+.scopebtn:hover{background:#3b52a0}
+
+.tgl{display:none;flex-wrap:nowrap;gap:3px;justify-content:center;margin:0;padding:6px 6px 0;width:100%}
+.tgl button{flex:1 1 0;min-width:0;height:18px;white-space:nowrap;font-size:8px;font-weight:500;line-height:1;padding:4px 1px;border:1px solid var(--accent);border-radius:4px;background:var(--card);color:var(--accent)}
+.tgl button.on{background:var(--accent);color:#fff;font-weight:600}
+.foot{margin-top:auto;width:calc(100% + 16px);min-height:48px;display:flex;flex-direction:column;background:var(--label);color:var(--label-tx)}
+.name{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font-size:10px;font-weight:600;padding:5px 4px;line-height:1.25}
+.name>span{display:block;text-align:center}
+.name .pr{display:inline-block}   /* cụm (...) là 1 khối: vừa dòng thì nằm cùng dòng, dài quá thì xuống dòng và căn giữa */
+
+.pager{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;font-size:13px;margin-top:10px}
+.pager input{width:64px}
+.pager .on{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* ---- Tooltip khu vực ---- */
+#tip{position:fixed;z-index:50;pointer-events:none;background:rgba(40,40,40,.94);color:#fff;border-radius:6px;padding:10px 14px;font-size:12.5px;line-height:1.7;display:none;max-width:420px}
+#tip table{border-collapse:collapse}
+#tip tr.rm td{color:#9a9a9a;text-decoration:line-through}
+#tip .tip-ids{color:#fbdf89;font-weight:700;margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid rgba(251,223,137,.35);word-break:break-all}
+#tip td{vertical-align:top;padding:0}
+#tip td:first-child{text-align:right;font-weight:700;padding-right:14px;white-space:nowrap}
+
+/* ---- Xem nhanh SCOPE khi rê chuột + cửa sổ phóng to khi bấm ---- */
+#sp{position:fixed;z-index:60;pointer-events:none;display:none;width:240px;height:180px;background:var(--scope-bg);border:1px solid #555;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+#sp img{width:100%;height:100%;object-fit:contain;display:block}
+#sp .noimg,#modal .noimg{color:#ccc;padding:14px;font-size:12px}
+#modal{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center}
+#modal.on{display:flex}
+#modal .box{position:relative;width:min(800px,92vw,calc(80vh*4/3));aspect-ratio:4/3;background:var(--scope-bg)}
+#modal .box img{width:100%;height:100%;object-fit:contain;display:block}
+#modal .x{position:absolute;top:-38px;right:-2px;color:#fff;font:700 26px/1 'Lexend',sans-serif;cursor:pointer;user-select:none}
+
+
+/* ---- Popup chi tiết khi bấm vào skin ---- */
+#pop{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px}
+#pop.on{display:flex}
+#pop,#pop *{font-family:'Lexend',system-ui,sans-serif;font-weight:700}   /* toàn bộ chữ trong popup: Lexend Bold */
+#pop .pbox{position:relative;width:max-content;min-width:min(780px,100%);max-width:100%;max-height:92vh;overflow:auto;background:var(--card);color:var(--tx);border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+#pop .phd{background:var(--label);color:var(--label-tx);padding:16px 52px 16px 22px;font-size:18px;font-weight:700;line-height:1.3}
+#pop .px{position:absolute;top:12px;right:16px;font:700 22px/1 'Lexend',sans-serif;cursor:pointer;user-select:none;color:var(--label-tx)}
+#pop .pbd{display:flex;flex-wrap:nowrap;gap:24px;padding:20px 22px;align-items:stretch}   /* hình bên trái, tên khu vực bên phải: tên dài thì popup kéo ngang, không xuống dòng */
+#pop .pleft{flex:0 0 308px;width:308px;min-width:0}
+#pop .ppic{position:relative;height:200px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:6px}
+#pop .ppic img.w{max-width:92%;max-height:170px;object-fit:contain}
+#pop .ppic .noimg{font-size:12px;color:var(--sub)}
+#pop .L-tl{left:0;top:0}#pop .L-tr{right:4px;top:4px}#pop .L-bl{left:6px;bottom:6px}#pop .L-br{right:4px;bottom:4px}
+#pop .tgl{display:flex;flex-wrap:wrap;justify-content:center;padding:10px 0 0}
+#pop .tgl button{flex:0 1 auto;height:auto;font-size:12px;padding:5px 12px}
+#pop .preg{flex:1 0 auto;font-size:14px;line-height:1.5;display:flex;flex-direction:column;gap:14px;min-width:300px}
+#pop .preg table{width:100%}
+#pop .preg tr{border-bottom:1px solid var(--line)}
+#pop .preg tr:last-child{border-bottom:0}
+#pop .preg td{padding:7px 0!important}
+#pop .preg td:first-child{width:1%;text-align:left!important;font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--sub);padding-right:18px!important}
+#pop .preg td.sep{display:none}
+#pop .preg td:last-child{font-weight:600}
+/* HUD đạn: góc dưới-phải vùng trắng */
+#pop .hudw{margin-top:auto;align-self:flex-end;line-height:0}
+#pop .hudw:empty{display:none}
+
+@media (max-width:700px){#pop .pbd{flex-wrap:wrap}#pop .pleft{flex:1 1 100%;width:auto}}   /* màn hình điện thoại: hình nằm trên */
+#pop .preg table{border-collapse:collapse}
+#pop .preg td{vertical-align:top;padding:0;white-space:nowrap}
+#pop .preg td:first-child{text-align:right;font-weight:700;white-space:nowrap}
+#pop .preg td.sep{padding:0 12px;color:var(--sub)}
+#pop .preg tr.rm td{color:var(--sub);text-decoration:line-through}
+/* Cancelled / Delayed: gạch ngang + làm mờ */
+#pop .preg tr.off td,#tip tr.off td{text-decoration:line-through;text-decoration-thickness:2px;opacity:.38;filter:blur(.3px)}
+#pop .preg tr.off td.sep{text-decoration:none}
+#pop .pyl{width:0;min-width:100%;box-sizing:border-box;background:#000;color:#fbdf89;padding:12px 22px;font-size:14px;font-weight:700;line-height:1.7;text-align:left;word-break:break-all}
+#pop .pyl .lb{color:#fff}
+/* HUD đạn kiểu trong game (góc dưới-phải dải đen): nền + số lấy từ HUD của game (TEX\UI\PLAYMAIN\AMMO_BG, MIDDLENUM) */
+#pop .pyl.hashud{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+#pop .pyl .pyt{min-width:0;flex:1 1 auto;align-self:center}
+#pop .hud{position:relative;width:240px;height:66px;flex:0 0 auto;line-height:0;word-break:normal}   /* kích thước gốc 1:1 như HUD trong game */
+#pop .hud canvas{position:absolute;left:0;bottom:11px;width:200px;height:21px}
+#pop .hud .hw{position:absolute;right:7px;bottom:15px;display:flex;align-items:flex-end;justify-content:flex-end}
+#pop .hud .hw .hi{display:flex;align-items:flex-end;justify-content:flex-end}
+#pop .hud .hw img.line{display:block}   /* icon game: giữ nguyên cỡ gốc */
+#pop .hud .hw img.fake{display:block;max-width:150px;max-height:44px;object-fit:contain;filter:grayscale(1) brightness(.42) contrast(1.25) drop-shadow(1px 0 0 #f2f2f2) drop-shadow(-1px 0 0 #f2f2f2) drop-shadow(0 1px 0 #f2f2f2) drop-shadow(0 -1px 0 #f2f2f2)}
+#pop .hud .hk{user-select:none;position:absolute;right:0;bottom:0;width:17px;height:17px;box-sizing:border-box;border:1px solid #2b2b2b;border-radius:3px;background:linear-gradient(180deg,#fafafa,#c9c9c9 55%,#8d8d8d);box-shadow:inset 0 0 0 1px rgba(255,255,255,.6);color:#111;font:900 12px/15px Arial,sans-serif;text-align:center}
+#pop .hud.chg{margin-bottom:12px}
+#pop .hud .sk{position:absolute;right:-4px;bottom:-1px;display:block}   /* ô kỹ năng gốc (vd QBZ03 天罚, Balisong) ở góc phải, cỡ 1:1 */
+#pop .hud .sk.sk2{right:33px;bottom:-1px}
+#pop .hud .cg{position:absolute;right:-7px;bottom:-12px;width:158px;height:18px;background:url(HUD/charge_full.png) 0 0 no-repeat;pointer-events:none}   /* khung cuối (tĩnh) của LoopCompleteChargeGuage */
+#pop .hud .ha{position:absolute;right:18px;bottom:10px;width:14px;height:9px}
+.item{cursor:pointer}
+
+#msg{text-align:center;color:var(--sub);padding:30px;font-size:14px}
+#msg.err{color:#d4380d}
+#msg:empty,.ver:empty{display:none}   /* ẩn khoảng trống khi không có thông báo */
+.grid{}@media(max-width:900px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:560px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<h1 id="ttl">Alternate Skin</h1>
+<div class="ver" id="ver">Đang tải dữ liệu…</div>
+
+<div class="bar">
+  <input type="text" id="q" placeholder="Tìm tên vũ khí (mọi khu vực)…">
+  <button class="pri" id="btnSearch">Search</button>
+  <button id="btnReset">Reset</button>
+</div>
+<div class="bar" id="filters"></div>
+
+<div id="msg"></div>
+<div class="grid" id="grid"></div>
+<div class="pager" id="pager"></div>
+<div id="tip"></div>
+<div id="tm"><div class="p1"></div><div class="p2"></div></div>
+<div id="sp"></div>
+<div id="pop"><div class="pbox"><div class="phd" id="ptitle"></div><span class="px" id="pclose">&times;</span><div class="pbd"><div class="pleft"><div class="ppic" id="ppic"></div><div class="tgl" id="ptgl"></div></div><div class="preg" id="preg"></div></div><div class="pyl" id="pyl"></div></div></div>
+<div id="modal"><div class="box"><div id="mimg"></div><span class="x" id="mx">X</span></div></div>
+
+<script src="../weapon/ammo.js" onerror="void 0"></script>
+<script src="../weapon/hudattr.js" onerror="void 0"></script>
+<script src="../weapon/hudcharge.js" onerror="void 0"></script>
+<script src="vvipname.js" onerror="void 0"></script>
+<script src="HUD/ICON/index.js" onerror="void 0"></script>
+<script>
+/* ================= CẤU HÌNH ================= */
+const CFG = {
+  TITLE   : 'Alternate Skin',
+  SHEET_ID: '1o9fgt7ojM5Ne-Ukz7pYCEl6uQgcDHUa5x8EdSWMgU4I',
+
+  // Danh sách tab cần đọc (gộp lại thành một).
+  // Cách 1 (khuyên dùng): tạo 1 tab tên "TABS" trong Sheet, cột A liệt kê tên các tab (RIFLE, SNIPER, SMG ...), mỗi tab 1 dòng, không tiêu đề,
+  //                       đặt dấu # đầu dòng để tạm tắt. Thêm tab mới chỉ cần thêm 1 dòng ở tab TABS.
+  // Cách 2 (dự phòng nếu chưa có tab TABS): liệt kê ở SHEETS = TÊN TAB trong Google Sheets (trùng với tên thư mục hình trong img/).
+  //   Tab nào không tồn tại sẽ tự bị bỏ qua. Ghi gid ('1589705234') thì web nhận diện thư mục hình theo cột TYPE (C) của từng dòng (SNIPER → img/SNIPER/, RIFLE → img/RIFLE/).
+  // Mỗi tab được nhận diện riêng: hình vũ khí của tab RIFLE nằm trong img/RIFLE/, tab SNIPER nằm trong img/SNIPER/ ...
+  // Khoá Google Sheets API (miễn phí). Có khoá => web đọc TOÀN BỘ dòng bằng Sheets API, nên bộ lọc "Create a filter" trong Sheet KHÔNG làm mất dòng trên web.
+  // Để trống '' => đọc qua gviz như cũ: dòng đang bị bộ lọc ẩn sẽ không hiện (dùng "Filter views" thì không ảnh hưởng).
+  API_KEY: '',
+  TAB_LIST: 'TABS',
+  SHEETS  : ['1589705234','1544922343','1082784692','1517610361','1070123505','1766054418','1458697047'],   // gid của các tab (dãy số sau gid= trên thanh địa chỉ). Thêm tab mới: thêm gid vào đây, cách nhau bằng dấu phẩy
+
+  // ---- Thư mục hình (đặt cạnh index.html) ----
+  IMG_DIR  : 'img/',           // hình vũ khí: img/<TÊN TAB hoặc TYPE>/<cột B>.png  (vd img/Sniper/BUYWEAPON_INFO_AWM_RedFrameHawk.png)
+  SCOPE_DIR: 'img/SCOPE/',     // cột E (SCOPE)
+  EXTS     : ['.png','.webp','.jpg','.PNG'],   // thử lần lượt các đuôi file
+
+  // ---- Chỉ số cột (A=0) ----
+  // Bố cục CHUẨN nội bộ (web tự xếp lại cột của Sheet theo TÊN TIÊU ĐỀ nên bạn chèn/đổi vị trí cột trong Sheet vẫn đúng):
+  //   0=WEAPON NAME, 1=IMAGE, 2=TYPE, 3=WEAPON LIST, 4=VARIANT, 5=SCOPE, 6=SKIN, 7=SKIN TAG, 8=BADGES, 9..21 = khu vực
+  COL: { name:0, image:1, type:2, weapon:3, variant:4, scope:5, regionFrom:9, regionTo:21 },
+  REGION_COUNT: 13,              // số cột khu vực tối đa đọc sau cột BADGES
+
+  // ---- Các lớp hình phủ lên ảnh vũ khí: col = cột trong Sheet, dir = thư mục, pos = vị trí trên thẻ ----
+  // prefixes = tiền tố tên file thử lần lượt. Ô có nhiều giá trị (cách nhau , ; hoặc xuống dòng) => hiện nhiều hình. Chữ hoa/thường không quan trọng.
+  LAYERS: [
+    // fallback = thư mục tìm tiếp nếu không thấy hình ở dir (ví dụ ô ghi NANO / PVE / SVIP / VVIP / SKINMARK => icon trong img/badges/tag_xxx.PNG)
+    { col:6, dir:'img/SKIN/',    pos:'L-bl', prefixes:[''],            fallback:[{dir:'img/badges/',prefixes:['tag_','']}] },   // cột SKIN: ô ghi 70KG          => img/SKIN/70KG.PNG        (hình skin ở góc dưới-trái)
+    { col:7, dir:'img/SKINTAG/', pos:'L-tl', prefixes:['','SkinTag_'], fallback:[{dir:'img/badges/',prefixes:['tag_','']}] },   // cột SKIN TAG: ô ghi SkinTag_70KG => img/SKINTAG/SkinTag_70KG.PNG (dải tag góc trên-trái)
+    { col:8, dir:'img/badges/',  pos:'L-tr', prefixes:['tag_',''] }                                                           // cột BADGES: ô ghi VVIP => img/badges/tag_VVIP.PNG
+  ],
+
+  FILTER_LABELS: { 4:'VARIANT' },   // ép tên hiển thị của ô lọc theo số cột (không phụ thuộc tiêu đề trong Sheet)
+  FILTERS: [2,3,4],              // TYPE (xổ ra danh sách WEAPON LIST bên cạnh, cột 3 không có ô riêng), VARIANT
+  STRIP_PREFIX: 'BUYWEAPON_INFO_',   // tooltip chỉ hiện phần đứng sau tiền tố này
+  DEFAULT_LABELS: ['Default','Silencer','Scope','Ext. Mag'],   // nếu ô cột B có 2+ tên => mỗi tên là 1 nút đổi hình (nhãn theo thứ tự, dùng khi tên file không khớp LABEL_RULES)
+  // Nhãn nút tự nhận theo tên file (cột B). Tên file chứa từ khóa => dùng nhãn tương ứng. Hình đầu tiên luôn là "Default".
+  LABEL_RULES: [[/silenc|suppress/i,'Silencer'],[/scope|sight/i,'Scope'],[/ext.?mag|mag(azine)?/i,'Ext. Mag']],
+
+  // ---- Luật biến thể: đặt nhãn nút đổi hình + gộp nhiều dòng Sheet thành 1 khung ----
+  // tokens = đoạn tên file KHÁC NHAU giữa các biến thể (thường là hậu tố; '' = bản gốc, không có đoạn đó). labels = nhãn nút, đúng thứ tự tokens.
+  // Ô cột B có 2+ tên file: tìm luật đầu tiên khớp cả nhóm file (các file chỉ khác nhau ở token) => dùng labels của luật đó. Không khớp luật nào => dùng LABEL_RULES / DEFAULT_LABELS.
+  // merge:true => các DÒNG riêng của Sheet (mỗi dòng 1 file) mà tên file chỉ khác nhau ở token sẽ được GỘP thành 1 khung (cùng tab/thư mục Img).
+  VARIANT_RULES: [
+    { tokens:['RifleBeast','KnifeBeast'], labels:['Default','Change Mode'] },
+    { tokens:['BaiHu_VN26_NM','BaiHu_VN26'], labels:['Original','Virtus.Pro'] },
+    { tokens:['Dominator_VN26_nm','Dominator_VN26'], labels:['Original','Twisted Minds'] },
+    { tokens:['AWM-GOLD','AWM_GOLD'], labels:['World','JP/KR'] },
+    { tokens:['BurningShot','BurningShot_Charge'], labels:['Normal','Charged'] },
+    { tokens:['','_DrumMag'], labels:['Normal','Drum Magazine'], merge:true },
+    { tokens:['','_Dmag'], labels:['Normal','Drum Magazine'], merge:true },
+    { tokens:['','_Drum'], labels:['Normal','Drum Magazine'], merge:true },
+    { tokens:['_Rifle','_Knife'], labels:['Gun','Knife'] },
+    { tokens:['','_Carbine'], labels:['Default','Carbine'] },
+    { tokens:['_GSpirit','_GSpirit_Changemode'], labels:['Normal','Change Mode'] },
+    { tokens:['','_Changemode'], labels:['Normal','Dual'] },
+    { tokens:['_Protocol','_Protocol_Chg'], labels:['Normal','Change Mode'] },
+    { tokens:['_UnderTech','_UnderTech_Chg'], labels:['Normal','Change Mode'] },
+    { tokens:['_UT','_UT_Chg'], labels:['Normal','Change Mode'] },
+    { tokens:['M200_DemonicBeast','M200_DemonicBeast_Chg','M200_DemonicBeast_PVE'], labels:['PVP','PVE','PVE Charged'] },
+    { tokens:['','_Chg'], labels:['Normal','Dual'] },
+    { tokens:['','_DMR'], labels:['Normal','DMR'] },
+    { tokens:['','_Change'], labels:['Default','Change'] },
+    { tokens:['','_spear','_wheel'], labels:['PVP','Spear','Wheel'] },
+    { tokens:['9A91_WildEagle','9A91_WildEagle_Silencer','9A91_WildEagle_Scope','9A91_WildEagle_ExtendMag'], labels:['Default','Silencer','Scope','Ext. Mag'], },
+    { tokens:['_XS_1','_XS_2'], labels:['Grip','No Grip'] }
+    // { tokens:['','_NT'], labels:['regular','De-sign'] },     // hậu tố: ví dụ _NT thêm cuối tên file
+    // { tokens:['_A','_B','_C'], labels:['Một','Hai','Ba'] },   // 3 nút
+  ],
+
+  CLOSED_REGIONS: ['Russia','Indonesia','Korea','Español','Europe','SEA','Japan','Taiwan'],   // khu vực đã ngừng: gạch ngang + xám trong tooltip
+  REMOVED_WORDS: ['Removed'],
+  POPUP_REGIONS: ['China','Vietnam','Brazil','West','Philippines'],   // 5 dòng khu vực hiện trong popup khi bấm vào skin (đúng tên cột khu vực trong Sheet)
+  HOVER_TIP: false,              // true = bật lại tooltip khu vực khi rê chuột vào thẻ
+  POPUP_STRIP_PREFIX: true,     // true = dòng vàng bỏ tiền tố BUYWEAPON_INFO_ ; false = hiện nguyên giá trị cột IMAGE
+  PER_PAGE: 20
+};
+document.title=CFG.TITLE;document.getElementById('ttl').textContent=CFG.TITLE;
+
+/* ================= TẢI SHEET (JSONP, chạy được cả file:// ) ================= */
+let __gsN=0;
+function loadSheet(ref,headers){
+  return new Promise((resolve,reject)=>{
+    const cb='__gs'+(++__gsN)+'_'+Date.now();
+    const s=document.createElement('script');
+    const timer=setTimeout(()=>{cleanup();reject(new Error('Hết thời gian chờ. Kiểm tra Sheet đã chia sẻ "Anyone with the link – Viewer" chưa.'))},12000);
+    function cleanup(){clearTimeout(timer);delete window[cb];s.remove()}
+    window[cb]=r=>{cleanup();r&&r.status==='ok'?resolve(r.table):reject(new Error('Tab '+(ref||'(đầu tiên)')+' lỗi: '+JSON.stringify(r&&r.errors||r)))};
+    s.onerror=()=>{cleanup();reject(new Error('Tab '+(ref||'(đầu tiên)')+': không tải được (chưa public, sai tên/gid hoặc mất mạng).'))};
+    const r=String(ref).trim();
+    const sel=r===''?'':(/^\d+$/.test(r)?'gid='+r:'sheet='+encodeURIComponent(r));
+    s.src=`https://docs.google.com/spreadsheets/d/${CFG.SHEET_ID}/gviz/tq?${sel}&headers=${headers===0?0:1}&tqx=out:json;responseHandler:${cb}&_=${Date.now()}`;
+    document.head.appendChild(s);
+  });
+}
+const cellStr=c=>c==null||c.v==null?'':String(c.f!=null&&typeof c.v==='number'?c.f:c.v).trim();
+function parseTable(t){
+  let headers=t.cols.map(c=>(c.label||'').trim());
+  let rows=t.rows.map(r=>{const a=[];for(let i=0;i<t.cols.length;i++)a.push(cellStr(r.c&&r.c[i]));return a});
+  if(headers.every(h=>!h)&&rows.length){headers=rows.shift()}
+  return {headers,rows};
+}
+
+/* ===== Đọc bằng Sheets API: trả về mọi dòng, kể cả dòng đang bị bộ lọc ẩn (gviz thì bỏ các dòng đó) ===== */
+const fvc=c=>c&&c.formattedValue!=null?String(c.formattedValue).trim():'';
+async function apiGrids(refs){
+  const base='https://sheets.googleapis.com/v4/spreadsheets/'+CFG.SHEET_ID,key='key='+encodeURIComponent(CFG.API_KEY);
+  const j=async u=>{const r=await fetch(u),d=await r.json();if(d.error)throw new Error(d.error.message);return d};
+  const meta=await j(base+'?fields=sheets.properties(sheetId,title)&'+key);
+  const props=meta.sheets.map(s=>s.properties);
+  const titles=refs.map(ref=>{ref=String(ref).trim();const p=ref===''?props[0]:/^\d+$/.test(ref)?props.find(x=>String(x.sheetId)===ref):props.find(x=>x.title.toLowerCase()===ref.toLowerCase());return p?p.title:null});
+  const want=[...new Set(titles.filter(Boolean))];
+  if(!want.length)return refs.map(()=>null);
+  const ranges=want.map(t=>'ranges='+encodeURIComponent("'"+t.replace(/'/g,"''")+"'")).join('&');
+  const d=await j(base+'?includeGridData=true&'+ranges+'&fields='+encodeURIComponent('sheets(properties(title),data(rowData(values(formattedValue))))')+'&'+key);
+  const byTitle={};
+  d.sheets.forEach(s=>{byTitle[s.properties.title]=(s.data&&s.data[0]&&s.data[0].rowData)||[]});
+  return titles.map(t=>t?byTitle[t]||null:null);
+}
+function apiTable(rd){
+  let w=0;rd.forEach(rw=>(rw&&rw.values||[]).forEach((c,i)=>{if(fvc(c)&&i+1>w)w=i+1}));
+  const get=rw=>{const v=(rw&&rw.values)||[],a=[];for(let i=0;i<w;i++)a.push(fvc(v[i]));return a};
+  return {headers:get(rd[0]),rows:rd.slice(1).map(get).filter(r=>r.some(x=>x))};
+}
+
+/* ===== Xếp lại cột của từng tab theo TÊN TIÊU ĐỀ về bố cục chuẩn (CFG.COL) ===== */
+function canon(t){
+  const nz=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  const hn=t.headers.map(nz);
+  const find=(...al)=>hn.findIndex(h=>h&&al.includes(h));
+  const ix={name:find('weaponname','name'),image:find('image'),type:find('type'),weapon:find('weaponlist'),
+            variant:find('variant'),scope:find('scope'),skin:find('skin'),skintag:find('skintag'),badges:find('badges')};
+  if(ix.name<0||ix.image<0||ix.type<0||ix.badges<0)   // không nhận ra tiêu đề => dùng bố cục cũ A..H
+    Object.assign(ix,{name:0,image:1,type:2,variant:3,scope:4,skin:5,skintag:6,badges:7,weapon:-1});
+  const order=[ix.name,ix.image,ix.type,ix.weapon,ix.variant,ix.scope,ix.skin,ix.skintag,ix.badges];
+  const dflt=['WEAPON NAME','IMAGE','TYPE','WEAPON LIST','VARIANT','SCOPE','SKIN','SKIN TAG','BADGES'];
+  const rs=ix.badges+1,n=Math.max(0,Math.min(CFG.REGION_COUNT,t.headers.length-rs));
+  const regs=Array.from({length:n},(_,k)=>rs+k);
+  const headers=[...order.map((i,k)=>i>=0?(t.headers[i]||dflt[k]):dflt[k]),...regs.map(i=>t.headers[i]||'')];
+  const rows=t.rows.map(r=>[...order.map(i=>i>=0?(r[i]||''):''),...regs.map(i=>r[i]||'')]);
+  return {headers,rows};
+}
+
+/* ================= DỮ LIỆU ================= */
+let H=[],ROWS=[],REGIONS=[],state={page:1,per:CFG.PER_PAGE};
+const F={};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const nameHtml=t=>{t=String(t);const k=t.indexOf(' (');return k>0?esc(t.slice(0,k))+' <span class="pr">'+esc(t.slice(k+1))+'</span>':esc(t)};
+const toks=v=>String(v||'').split(/[,;\n|]+/).map(x=>x.trim()).filter(Boolean);
+const uniq=a=>[...new Set(a.filter(Boolean))];
+
+const RM_RE=new RegExp('(^|[^\\p{L}\\p{N}])(?:'+CFG.REMOVED_WORDS.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\p{L}\\p{N}])','giu');
+function parseReg(v,name){
+  v=String(v||'').trim();
+  if(!v)return {text:'',removed:false};
+  let removed=false;
+  let t=v.replace(RM_RE,(m,pre)=>{removed=true;return pre});
+  if(removed){
+    t=t.replace(/\(\s*\)|\[\s*\]/g,'').replace(/^[\s|;,:\-–—]+|[\s|;,:\-–—]+$/g,'').trim();
+    if(!t){return {text:name||'',disp:v,removed:true}}
+  }
+  return {text:t,removed};
+}
+/* ================= LUẬT BIẾN THỂ (VARIANT_RULES) ================= */
+const VRULES=()=>CFG.VARIANT_RULES||[];
+// Tìm token của 1 tên file theo 1 luật: ưu tiên token nằm ở CUỐI tên, rồi token dài nhất; không có token nào => token '' (bản gốc)
+function tokenOf(name,rule){
+  const lo=name.toLowerCase();let bi=-1,bl=0,bEnd=false;
+  rule.tokens.forEach((t,i)=>{
+    if(!t)return;
+    const tl=t.toLowerCase(),e=lo.endsWith(tl);
+    if(!e&&!lo.includes(tl))return;
+    if(bi<0||(e&&!bEnd)||(e===bEnd&&tl.length>bl)){bi=i;bl=tl.length;bEnd=e}
+  });
+  if(bi>=0){
+    const tl=rule.tokens[bi].toLowerCase(),at=bEnd?lo.length-tl.length:lo.lastIndexOf(tl);
+    return {t:bi,base:lo.slice(0,at)+lo.slice(at+tl.length)};
+  }
+  const z=rule.tokens.indexOf('');
+  return z>=0?{t:z,base:lo}:null;
+}
+// Nhóm file có khớp luật không (mỗi file 1 token khác nhau, phần còn lại của tên giống hệt nhau) => trả về mảng nhãn
+function matchVariant(files,rule){
+  if(files.length<2)return null;
+  const info=files.map(f=>tokenOf(stripExt(f),rule));
+  if(info.some(x=>!x))return null;
+  if(new Set(info.map(x=>x.t)).size!==info.length)return null;
+  if(new Set(info.map(x=>x.base)).size!==1)return null;
+  return info.map(x=>rule.labels[x.t]||('#'+(x.t+1)));
+}
+function variantLabels(files){
+  for(const rule of VRULES()){const l=matchVariant(files,rule);if(l)return l}
+  return null;
+}
+// Gộp các dòng Sheet (mỗi dòng 1 file) khác nhau ở token thành 1 khung, với các luật có merge:true
+function mergeVariants(){
+  VRULES().filter(r=>r.merge).forEach(rule=>{
+    const groups=new Map();
+    ROWS.forEach(r=>{
+      if(r.dead||r.imgs.length!==1)return;
+      const x=tokenOf(stripExt(r.imgs[0]),rule);if(!x)return;
+      const k=dirKey(r)+'|'+x.base;
+      if(!groups.has(k))groups.set(k,[]);
+      groups.get(k).push({r,t:x.t});
+    });
+    groups.forEach(list=>{
+      const seen=new Set();
+      list=list.filter(m=>!seen.has(m.t)&&seen.add(m.t));
+      if(list.length<2)return;
+      list.sort((a,b)=>a.t-b.t);
+      const p=list[0].r;
+      const raw=p.raw.slice();
+      CFG.FILTERS.forEach(col=>{raw[col]=uniq(list.flatMap(m=>toks(m.r.raw[col]))).join(', ')});   // bộ lọc thấy đủ giá trị của mọi dòng được gộp
+      p.imgs=list.map(m=>m.r.imgs[0]);p.img=p.imgs[0];
+      p.labels=list.map(m=>rule.labels[m.t]||('#'+(m.t+1)));
+      p.raw=raw;
+      list.slice(1).forEach(({r:o})=>{
+        o.dead=true;
+        o.reg.forEach((x,i)=>{if(!p.reg[i]&&x){p.reg[i]=x;p.disp[i]=o.disp[i];p.rm[i]=o.rm[i]}});
+        o.layers.forEach((a,j)=>{p.layers[j]=uniq([...p.layers[j],...a])});
+        if(!p.scope)p.scope=o.scope;
+        if(!p.name)p.name=o.name;
+      });
+    });
+  });
+  ROWS=ROWS.filter(r=>!r.dead);
+  ROWS.forEach((r,i)=>{r._i=i});
+}
+
+function build(headers,items){
+  H=headers;
+  const C=CFG.COL;
+  REGIONS=[];
+  for(let i=C.regionFrom;i<=C.regionTo&&i<headers.length;i++){
+    const raw=headers[i]||('Region '+(i-C.regionFrom+1)),ph=parseReg(raw,'');
+    const name=ph.removed?(ph.text||raw):raw;
+    REGIONS.push({idx:i,name,closed:ph.removed||CFG.CLOSED_REGIONS.some(w=>w.toLowerCase()===name.trim().toLowerCase())});
+  }
+  ROWS=items.filter(({r})=>r[C.name]||r[C.image]).map(({r,tab},i)=>{
+    const imgs=toks(r[C.image]);
+    const regs=REGIONS.map(g=>parseReg(r[g.idx],r[C.name]));
+    return {
+      _i:i,raw:r,tab,name:r[C.name],imgs,img:imgs[0]||'',labels:variantLabels(imgs),
+      scope:toks(r[C.scope])[0]||'',
+      layers:CFG.LAYERS.map(L=>toks(r[L.col])),
+      reg:regs.map(x=>x.text),disp:regs.map(x=>x.disp),
+      rm:regs.map((x,k)=>x.removed||(REGIONS[k].closed&&!!x.text))
+    };
+  });  nutNames();mergeVariants();
+}
+/* BẢN NHÁP: tên khu vực lấy từ VVIPSkinWeaponShift.nut (skin/vvipname.js); khu vực nào file .nut không có mã => giữ tên trong Sheet */
+const NUT_REG={china:'CN',vietnam:'VN',brazil:'BR',west:'WE',philippines:'PH'};
+function nutNames(){
+  const V=window.VVIP_NAME;if(!V)return;
+  for(const r of ROWS){
+    const ks=r.imgs.map(c=>String(c).replace(/^.*?BUYWEAPON_INFO_/i,'').replace(/\.(png|jpe?g|webp)$/i,'').trim().toLowerCase());
+    REGIONS.forEach((g,i)=>{const rc=NUT_REG[String(g.name).trim().toLowerCase()];if(!rc)return;
+      for(const k of ks){const n=V[k]&&V[k][rc];if(n){r.reg[i]=n;r.disp[i]=n;r.rm[i]=false;r.nut=1;break}}});
+  }
+}
+
+/* ================= HÌNH ẢNH ================= */
+const dirOK={};   // nhớ thư mục đã tìm thấy hình cho mỗi tab/TYPE để lần sau thử trước
+const cap=s=>s?s[0].toUpperCase()+s.slice(1).toLowerCase():s;
+const dirKey=r=>(r.tab||r.raw[CFG.COL.type]||'').trim().toUpperCase();
+function weaponDirs(r){
+  const names=[r.tab,r.raw[CFG.COL.type]].map(x=>(x||'').trim().replace(/[\/]+$/,'')).filter(Boolean);
+  const known=dirOK[dirKey(r)];
+  const subs=uniq(names.flatMap(n=>[n,cap(n),n.toLowerCase()])).map(n=>CFG.IMG_DIR+n+'/');
+  return uniq([...(known?[known]:[]),...subs,CFG.IMG_DIR]);
+}
+const stripExt=n=>n.split(/[\\/]/).pop().trim().replace(/\.(png|jpg|jpeg|webp|gif)$/i,'');
+function weaponSrcList(v,r){
+  if(!v)return [];
+  const f=encodeURIComponent(stripExt(v));
+  return weaponDirs(r).flatMap(d=>CFG.EXTS.map(e=>d+f+e));
+}
+function layerSrcList(v,L){
+  const n=stripExt(v);
+  const names=uniq([n,n.toLowerCase(),n.toUpperCase()]);
+  const one=(dir,prefixes)=>{
+    const pre=[...new Set((prefixes||['']).flatMap(p=>[p,p.toLowerCase()]))];   // giữ cả tiền tố rỗng ''
+    return pre.flatMap(p=>names.flatMap(nm=>CFG.EXTS.map(e=>dir+encodeURIComponent(p+nm)+e)));
+  };
+  return uniq([...one(L.dir,L.prefixes),...(L.fallback||[]).flatMap(f=>one(f.dir,f.prefixes))]);
+}
+function scopeSrcList(v){
+  const f=encodeURIComponent(stripExt(v));
+  return CFG.EXTS.map(e=>CFG.SCOPE_DIR+f+e);
+}
+function fallbackImg(img){
+  const list=JSON.parse(img.dataset.alts||'[]');
+  const next=list.shift();
+  if(next){img.dataset.alts=JSON.stringify(list);img.src=next;return}
+  if(img.classList.contains('w')||img.classList.contains('sw')){
+    const d=document.createElement('div');d.className='noimg';d.textContent='(no image)';img.replaceWith(d);
+  }else img.remove();
+}
+window.__fb=fallbackImg;
+window.__ok=img=>{
+  const s=img.getAttribute('src')||'';
+  if(/\/badges\//i.test(s))img.classList.add('bd');            // icon badge: hiện cỡ nhỏ
+  const k=img.dataset.k;if(!k||dirOK[k])return;                // ghi nhớ thư mục tìm thấy hình vũ khí
+  dirOK[k]=s.slice(0,s.lastIndexOf('/')+1);
+};
+/* ===== Khớp tên file KHÔNG phân biệt hoa/thường (Cloudflare phân biệt, Windows thì không) =====
+   manifest.json do build-manifest.js tự tạo khi Cloudflare build: { "đường/dẫn/viết/thường": "Đường/Dẫn/Thật" } */
+let MAN={};
+const FIXU=u=>{try{const k=decodeURIComponent(u).toLowerCase();return MAN[k]||u}catch(e){return u}};
+const FIXL=l=>[...new Set(l.map(FIXU))];
+async function loadManifest(){try{const r=await fetch('manifest.json?_='+Date.now());if(r.ok)MAN=await r.json()}catch(e){}}
+function imgTag(list,cls,alt,k){
+  if(!list.length)return '';
+  const [first,...rest]=FIXL(list);
+  return `<img class="${cls}" src="${esc(first)}" alt="${esc(alt)}" loading="lazy"${k?` data-k="${esc(k)}"`:''} onload="__ok(this)" data-alts='${esc(JSON.stringify(rest))}' onerror="__fb(this)">`;
+}
+
+/* ================= HIỂN THỊ ================= */
+const regIdx=()=>F.region==null?-1:F.region;
+function titleOf(row){
+  return row.name;   // luôn hiện Weapon Name (cột A), dù chọn khu vực nào hay tick Unique hay không
+}
+function btnLabel(file,j){
+  if(j===0)return CFG.DEFAULT_LABELS[0]||'Default';
+  const n=stripExt(file);
+  const hit=CFG.LABEL_RULES.find(([re])=>re.test(n));
+  return hit?hit[1]:(CFG.DEFAULT_LABELS[j]||('#'+(j+1)));
+}
+function cardHTML(r){
+  const title=titleOf(r),k=dirKey(r);
+  const ly=CFG.LAYERS.map((L,j)=>r.layers[j].length
+    ?`<div class="ly ${L.pos}">${r.layers[j].map(v=>imgTag(layerSrcList(v,L),'b',v)).join('')}</div>`:'').join('');
+  const sc=r.scope?`<button type="button" class="scopebtn" data-s="${esc(r.scope)}">SCOPE</button>`:'';
+  const tg=r.imgs.length>1
+    ?`<div class="tgl" style="display:flex">${r.imgs.map((x,j)=>`<button class="${j?'':'on'}" data-j="${j}">${esc(r.labels&&r.labels[j]||btnLabel(x,j))}</button>`).join('')}</div>`
+    :'<div class="tgl"></div>';
+  return `<div class="item" data-i="${r._i}"><div class="pic">${imgTag(weaponSrcList(r.img,r),'w',title,k)||'<div class="noimg">(no image)</div>'}${ly}${sc}</div><div class="foot">${tg}<div class="name"><span>${nameHtml(title)}</span></div></div></div>`;
+}
+
+/* ---- nút đổi hình khi cột B có nhiều tên ---- */
+$('grid').addEventListener('click',e=>{
+  const sb=e.target.closest('.scopebtn');
+  if(sb){openScope(sb.dataset.s);return}
+  if(e.target.closest('.tgl')&&!e.target.closest('.tgl button'))return;
+  const b=e.target.closest('.tgl button');
+  if(!b){   // bấm vào thẻ skin => mở popup
+    const card=e.target.closest('.item');if(!card)return;
+    const on=card.querySelector('.tgl button.on');
+    openPop(ROWS[+card.dataset.i],on?+on.dataset.j:0);return;
+  }
+  const it=b.closest('.item'),r=ROWS[+it.dataset.i];
+  const old=it.querySelector('.pic>.w,.pic>.noimg');
+  const html=imgTag(weaponSrcList(r.imgs[+b.dataset.j],r),'w',titleOf(r),dirKey(r))||'<div class="noimg">(no image)</div>';
+  if(old)old.outerHTML=html;
+  it.querySelectorAll('.tgl button').forEach(x=>x.classList.toggle('on',x===b));
+});
+
+/* ================= BỘ LỌC ================= */
+/* ---- TYPE xổ ra WEAPON LIST (menu 2 cấp) ---- */
+const TM={col:0,wc:0,types:[],kids:{},btn:null};
+const tmEl=()=>$('tm');
+function tmLabel(){
+  const t=F['c'+TM.col],w=F['c'+TM.wc];
+  TM.btn.textContent=t?(w?t+' › '+w:t):String(CFG.FILTER_LABELS[TM.col]||H[TM.col]||'TYPE').toUpperCase();
+}
+function tmClose(){tmEl().classList.remove('on')}
+function tmKids(t){
+  const p2=tmEl().querySelector('.p2'),k=TM.kids[t]||[];
+  tmEl().querySelectorAll('.p1 .mi').forEach(x=>x.classList.toggle('act',x.dataset.t===t));
+  if(!k.length){p2.style.display='none';p2.dataset.t='';return}
+  p2.dataset.t=t;
+  p2.innerHTML=k.map(w=>`<div class="mi" data-t="${esc(t)}" data-w="${esc(w)}">${esc(w)}</div>`).join('');
+  p2.style.display='block';p2.style.marginTop='0px';
+  const a=tmEl().querySelector('.p1 .mi.act');
+  if(a){const er=tmEl().getBoundingClientRect(),ar=a.getBoundingClientRect();let mt=ar.top-er.top-1;
+    if(er.top+mt+p2.offsetHeight>innerHeight-8)mt=Math.max(0,innerHeight-8-er.top-p2.offsetHeight);
+    p2.style.marginTop=mt+'px'}   // menu con nằm ngang hàng với mục có mũi tên
+}
+function tmOpen(){
+  const el=tmEl(),p1=el.querySelector('.p1'),r=TM.btn.getBoundingClientRect();
+  p1.innerHTML='<div class="mi" data-all="1">ALL</div>'+TM.types.map(t=>`<div class="mi" data-t="${esc(t)}">${esc(t)}${(TM.kids[t]||[]).length?'<span class="ar">▶</span>':''}</div>`).join('');
+  el.querySelector('.p2').style.display='none';el.querySelector('.p2').dataset.t='';
+  p1.style.minWidth=Math.max(150,r.width)+'px';
+  el.style.left=r.left+'px';el.style.top=(r.bottom+2)+'px';el.classList.add('on');
+}
+function makeTypeMenu(col){
+  const wc=CFG.COL.weapon;
+  TM.col=col;TM.wc=wc;
+  TM.types=uniq(ROWS.flatMap(r=>toks(r.raw[col])));
+  TM.kids={};
+  TM.types.forEach(t=>{TM.kids[t]=uniq(ROWS.filter(r=>toks(r.raw[col]).includes(t)).flatMap(r=>toks(r.raw[wc])))});
+  const b=document.createElement('div');b.className='tsel';b.id='fType';TM.btn=b;tmLabel();
+  b.onclick=()=>tmEl().classList.contains('on')?tmClose():tmOpen();
+  return b;
+}
+(function(){
+  const el=$('tm');
+  el.addEventListener('mouseover',e=>{const m=e.target.closest('.p1 .mi');if(m&&m.dataset.t)tmKids(m.dataset.t);else if(m)tmKids('')});
+  el.addEventListener('click',e=>{
+    const m=e.target.closest('.mi');if(!m)return;
+    const t=m.dataset.t||'',w=m.dataset.w||'',p2=el.querySelector('.p2');
+    if(m.closest('.p1')&&t&&(TM.kids[t]||[]).length&&p2.dataset.t!==t){tmKids(t);return}   // cảm ứng: chạm lần 1 mở danh sách con
+    F['c'+TM.col]=t;F['c'+TM.wc]=w;state.page=1;tmLabel();tmClose();render();
+  });
+  document.addEventListener('click',e=>{if(!el.contains(e.target)&&!(TM.btn&&TM.btn.contains(e.target)))tmClose()});
+  addEventListener('resize',tmClose);
+})();
+
+function buildFilters(){
+  const box=$('filters');box.innerHTML='';
+  CFG.FILTERS.forEach(col=>{
+    if(col>=H.length)return;
+    if(col===CFG.COL.weapon)return;                       // WEAPON LIST nằm trong menu xổ của TYPE
+    if(col===CFG.COL.type){box.appendChild(makeTypeMenu(col));return}
+    const sel=document.createElement('select');
+    sel.id='f'+col;sel.title=H[col]||'';
+    const lbl=String(CFG.FILTER_LABELS[col]||H[col]||('Col '+(col+1))).toUpperCase();
+    const opts=uniq(ROWS.flatMap(r=>toks(r.raw[col])));
+    if(!opts.length&&col===CFG.COL.weapon)return;   // chưa có dữ liệu WEAPON LIST => không hiện bộ lọc
+    sel.innerHTML=`<option value="" hidden>${esc(lbl)}</option><option value="">ALL</option>`+opts.map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join('');
+    sel.onchange=()=>{F['c'+col]=sel.value;if(!sel.value)sel.selectedIndex=0;   // ALL = bỏ lọc, nút quay về tên bộ lọc
+      state.page=1;render()};
+    box.appendChild(sel);
+  });
+  const sr=document.createElement('select');sr.id='fRegion';
+  sr.innerHTML='<option value="-1" hidden>ALL REGIONS</option><option value="-1">ALL</option>'+REGIONS.map((r,i)=>`<option value="${i}"${r.closed?' style="color:#999"':''}>${esc(r.name)}${r.closed?' (Removed)':''}</option>`).join('');
+  sr.onchange=()=>{F.region=+sr.value;
+    if(F.region<0){F.unique=false;const u=$('fUnique');if(u)u.checked=false;sr.selectedIndex=0}   // ALL = bỏ lọc khu vực
+    state.page=1;render()};
+  box.appendChild(sr);
+  const lb=document.createElement('label');lb.className='chk';
+  lb.innerHTML='<input type="checkbox" id="fUnique"> Exclusive Distributor';
+  lb.querySelector('input').onchange=e=>{F.unique=e.target.checked;state.page=1;render()};
+  box.appendChild(lb);
+}
+function resetAll(){
+  Object.keys(F).forEach(k=>delete F[k]);
+  F.region=-1;$('q').value='';
+  buildFilters();state.page=1;render();
+}
+function filtered(){
+  const q=$('q').value.trim().toLowerCase(),reg=regIdx();
+  return ROWS.filter(r=>{
+    for(const col of CFG.FILTERS){const v=F['c'+col];if(v&&!toks(r.raw[col]).includes(v))return false}
+    if(reg>=0&&!r.reg[reg])return false;
+    if(reg>=0&&F.unique&&r.reg.some((x,i)=>i!==reg&&x))return false;
+    if(q&&![r.name,...r.reg,...r.imgs].some(x=>x.toLowerCase().includes(q)))return false;
+    return true;
+  });
+}
+function render(){
+  const list=filtered();
+  const per=state.per,pages=Math.max(1,Math.ceil(list.length/per));
+  if(state.page>pages)state.page=pages;
+  const slice=list.slice((state.page-1)*per,state.page*per);
+  $('msg').textContent=list.length?'':'Không có skin nào khớp bộ lọc.';
+  $('msg').className='';
+  $('grid').innerHTML=slice.map(cardHTML).join('');
+  let p=`<button id="pPrev" ${state.page<=1?'disabled':''}>‹</button>`;
+  const show=new Set([1,pages,state.page-1,state.page,state.page+1].filter(x=>x>=1&&x<=pages));
+  let last=0;[...show].sort((a,b)=>a-b).forEach(x=>{if(x-last>1)p+='<span>…</span>';p+=`<button class="pg ${x===state.page?'on':''}" data-p="${x}">${x}</button>`;last=x});
+  p+=`<button id="pNext" ${state.page>=pages?'disabled':''}>›</button>
+    <span>Jump to</span><input type="number" min="1" max="${pages}" id="pj" value="${state.page}"><button id="pGo">Go</button>`;
+  $('pager').innerHTML=p;
+  $('pPrev').onclick=()=>{state.page--;render()};$('pNext').onclick=()=>{state.page++;render()};
+  document.querySelectorAll('.pg').forEach(b=>b.onclick=()=>{state.page=+b.dataset.p;render()});
+  $('pGo').onclick=()=>{state.page=Math.min(pages,Math.max(1,+$('pj').value||1));render()};
+  $('pj').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('pGo').click()}};   // gõ số trang rồi bấm Enter = bấm Go
+}
+
+/* ================= TOOLTIP KHU VỰC + XEM NHANH SCOPE ================= */
+const tip=$('tip'),sp=$('sp');
+function showScopePreview(btn,e){
+  if(sp.dataset.cur!==btn.dataset.s){
+    sp.dataset.cur=btn.dataset.s;
+    sp.innerHTML=imgTag(scopeSrcList(btn.dataset.s),'sw','scope');
+  }
+  sp.style.display='block';
+  const w=240,h=180;
+  let x=Math.min(Math.max(4,e.clientX-w-12),innerWidth-w-4);
+  let y=e.clientY-h-12;if(y<4)y=e.clientY+18;
+  sp.style.left=x+'px';sp.style.top=y+'px';
+}
+$('grid').addEventListener('mousemove',e=>{
+  const sb=e.target.closest('.scopebtn');
+  if(sb){tip.style.display='none';showScopePreview(sb,e);return}
+  sp.style.display='none';
+  tip.style.display='none';
+  if(!CFG.HOVER_TIP)return;   // tooltip khu vực đã tắt (đặt HOVER_TIP:true để bật lại)
+  const it=e.target.closest('.item');
+  if(!it)return;
+  const r=ROWS[+it.dataset.i];
+  const rows=REGIONS.map((g,i)=>r.reg[i]?`<tr${(c=>c?` class="${c}"`:'')([r.rm[i]?'rm':'',/\b(cancel+ed|delayed)\b/i.test((r.disp&&r.disp[i])||r.reg[i])?'off':''].filter(Boolean).join(' '))}><td>${esc(g.name)}</td><td>${esc((r.disp&&r.disp[i])||r.reg[i])}</td></tr>`:'').join('');
+  if(!rows){tip.style.display='none';return}
+  const ids=uniq(r.imgs);   // nhận diện = cột B (bỏ tiền tố BUYWEAPON_INFO_)
+  const cut=new RegExp('^.*?'+CFG.STRIP_PREFIX.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i');
+  const idsHTML=ids.length?`<div class="tip-ids">${ids.map(x=>esc(x.replace(cut,''))).join('<br>')}</div>`:'';
+  tip.innerHTML=idsHTML+`<table>${rows}</table>`;
+  tip.style.display='block';
+  let x=e.clientX+16,y=e.clientY+16;
+  const w=tip.offsetWidth,h=tip.offsetHeight;
+  if(x+w>innerWidth-8)x=e.clientX-w-16;
+  if(y+h>innerHeight-8)y=e.clientY-h-16;
+  tip.style.left=Math.max(4,x)+'px';tip.style.top=Math.max(4,y)+'px';
+});
+$('grid').addEventListener('mouseleave',()=>{tip.style.display='none';sp.style.display='none'});
+
+/* ================= CỬA SỔ SCOPE (bấm nút SCOPE) ================= */
+function openScope(name){
+  sp.style.display='none';tip.style.display='none';
+  $('mimg').innerHTML=imgTag(scopeSrcList(name),'sw','scope');
+  $('modal').classList.add('on');
+}
+function closeScope(){$('modal').classList.remove('on');$('mimg').innerHTML=''}
+$('mx').onclick=closeScope;
+$('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeScope()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeScope()});
+
+
+/* ================= POPUP CHI TIẾT SKIN (bấm vào thẻ) ================= */
+let POPROW=null;
+function popPic(j){
+  const r=POPROW;
+  const img=imgTag(weaponSrcList(r.imgs[j]||r.img,r),'w',r.name,dirKey(r))||'<div class="noimg">(no image)</div>';
+  const ly=CFG.LAYERS.map((L,k)=>r.layers[k].length
+    ?`<div class="ly ${L.pos}">${r.layers[k].map(v=>imgTag(layerSrcList(v,L),'b',v)).join('')}</div>`:'').join('');
+  $('ppic').innerHTML=img;   // chỉ hình cột IMAGE, không có lớp skin/tag/badge
+  const ph=$('phud');if(ph)ph.innerHTML=hudHTML(r,j);   // số đạn + icon theo đúng biến thể đang chọn (vd ExtendMag 25/85)
+  $('ptgl').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.j===j));
+}
+const OFF_RE=/\b(cancel+ed|delayed)\b/i;
+/* HUD đạn: số đạn lấy từ BF005 (weapon/ammo.js do build-regions.js tạo).
+   Mã cột IMAGE (bỏ BUYWEAPON_INFO_) -> thử nguyên mã, rồi bỏ dần từng đoạn _xxx ở cuối (skin dùng số đạn của súng gốc). Dao / không có số đạn => ẩn HUD */
+function ammoOf(codes){
+  const A=window.AMMO_DATA;if(!A)return null;let hit=null,key=0;
+  for(const c0 of codes){let c=String(c0||'').toLowerCase().replace(/\.(png|jpe?g|webp)$/,'').replace(/^.*?buyweapon_info_/,'').trim();
+    while(c){const a=A[c];if(a){if(!hit)hit=a;if(a[2]){key=a[2];break}}const i=c.lastIndexOf('_');if(i<=0)break;c=c.slice(0,i)}
+    if(hit)break}
+  if(!hit||hit[0]<=0||hit[0]>=1000)return null;
+  return {mag:hit[0],max:hit[1],key:key||hit[2]};
+}
+/* icon game HUD/ICON/<mã>.png (build-hud.js): tra theo mã cột IMAGE, bỏ dần đoạn _xxx ở cuối;
+   so khớp cả khi khác dấu - _ khoảng trắng (M82A1_S_BornBeast = M82A1_S_Born_Beast);
+   không thấy => dùng icon chung của cùng WEAPON LIST (vd Cow Rifle AK47-SIA Noble Gold -> icon AK47-Beast) */
+const hudNorm=s=>String(s||'').toLowerCase().replace(/[\s_\-]+/g,'');
+let HUD_N=null,HUD_WL=null;
+function hudFind(code){
+  const LI=window.HUD_ICON;if(!LI)return null;
+  if(!HUD_N){HUD_N={};for(const [k,f] of Object.entries(LI)){const n=hudNorm(k);if(!HUD_N[n])HUD_N[n]=f}}
+  let c=String(code||'').replace(/\.(png|jpe?g|webp)$/i,'').replace(/^.*?BUYWEAPON_INFO_/i,'').trim();
+  while(c){const lc=c.toLowerCase(),f=LI[lc]||LI[lc.replace(/-/g,'')]||HUD_N[hudNorm(lc)];if(f)return f;
+    const i=Math.max(c.lastIndexOf('_'),c.lastIndexOf(' '));if(i<=0)break;c=c.slice(0,i)}
+  return null;
+}
+function hudWL(r){
+  if(!HUD_WL){HUD_WL={};const cnt={};
+    for(const x of ROWS){const w=hudNorm(x.raw[CFG.COL.weapon]);if(!w)continue;for(const c of x.imgs){const f=hudFind(c);if(f){const m=cnt[w]||(cnt[w]={});m[f]=(m[f]||0)+1}}}
+    for(const [w,m] of Object.entries(cnt))HUD_WL[w]=Object.entries(m).sort((a,b)=>b[1]-a[1])[0][0]}
+  return HUD_WL[hudNorm(r.raw&&r.raw[CFG.COL.weapon])]||null;
+}
+let HUD_AWL=null;
+function hudAmmoWL(r){   // mã hình không có trong BF005 (vd skin SkinMark) => lấy số đạn của cùng WEAPON LIST
+  if(!HUD_AWL){HUD_AWL={};const cnt={};
+    for(const x of ROWS){const w=hudNorm(x.raw[CFG.COL.weapon]);if(!w)continue;for(const c of x.imgs){const q=ammoOf([c]);if(q){const k=JSON.stringify(q),m=cnt[w]||(cnt[w]={});m[k]=(m[k]||0)+1}}}
+    for(const [w,m] of Object.entries(cnt))HUD_AWL[w]=JSON.parse(Object.entries(m).sort((a,b)=>b[1]-a[1])[0][0])}
+  return HUD_AWL[hudNorm(r.raw&&r.raw[CFG.COL.weapon])]||null;
+}
+function hudImg(r,j){
+  const f=hudFind(r.imgs[j]||r.img)||hudWL(r);
+  if(!f)return '';   // chưa có icon game => không hiện hình
+  return `<img class="line" alt="" src="${esc(HUD_DIR+'ICON/'+encodeURIComponent(f))}" onerror="this.remove()">`;
+}
+function hudNext(im){
+  let l=[];try{l=JSON.parse(im.dataset.l||'[]')}catch(e){}
+  const n=l.shift();if(!n){im.remove();return}
+  im.dataset.l=JSON.stringify(l);
+  if(n.startsWith('FAKE:')){im.className='fake';im.src=n.slice(5)}else im.src=n;
+}
+const HUD_DIR='HUD/';
+const HUD_GLYPH=[[5,13],[15,28],[30,42],[43,56],[57,70],[71,84],[86,97],[99,112],[113,126],[127,140]];   // 1 2 3 4 5 6 7 8 9 0 trong num_gold.png
+const hudImgs={};
+function hudLoad(n){return hudImgs[n]||(hudImgs[n]=new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=HUD_DIR+n}))}
+let HUD_FIRE=0;   // dạng đang hiện (bấm ô phím để đổi)
+const hudKey=code=>String(code||'').replace(/^.*?BUYWEAPON_INFO_/i,'').trim();
+function hudChain(code,M){let c=hudKey(code).toLowerCase();while(c){if(M[c])return c;const i=c.lastIndexOf('_');if(i<=0)break;c=c.slice(0,i)}return null}
+/* Các dạng của vũ khí: dạng 0 = số đạn của skin; vũ khí chuyển dạng (HUD_LINK từ LinkWeaponIndex trong BF005) có thêm dạng 1
+   mỗi dạng: {mag,max,bar,icon}. bar = dải AMMO (GunAttributeIcon) hoặc gán tay HUD_FIREBAR; icon = icon HUD của dạng đó cho đúng skin */
+function hudForms(code,a){
+  const L=window.HUD_LINK||{},F=window.HUD_FIREBAR||{},lb=hudChain(code,L),fb=hudChain(code,F),fix=fb?F[fb]:'';
+  const f0={mag:a.mag,max:a.max,bar:(lb&&L[lb][0][3])||fix,icon:null};
+  if(!lb)return [f0];
+  const o=L[lb][1],tail=hudKey(code).slice(lb.length);   // vd G36C_Specular_GTHV_NM -> G36C_Specular_Carbine_GTHV_NM
+  const ic=o[0].toLowerCase()!==lb?(hudFind(o[0]+tail)||hudFind(o[0])):null;
+  return [f0,{mag:o[1]||a.mag,max:o[2]||a.max,bar:o[3]||fix,icon:ic}];
+}
+async function hudDraw(cv,a){
+  const f=a.forms?a.forms[HUD_FIRE%a.forms.length]:a;
+  const [bg,num,numW]=await Promise.all([hudLoad(f.bar?f.bar+'.png':'ammo_bg.png'),hudLoad('num_gold.png'),hudLoad('num_white.png')]);
+  if(!bg||!num||!cv.isConnected)return;
+  const S=3,c=cv.getContext('2d');cv.width=200*S;cv.height=21*S;c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+  c.drawImage(bg,0,0,200*S,21*S);   // nền gốc của game, không thêm gì
+  const glyph=d=>HUD_GLYPH[d==='0'?9:+d-1],ADV=12,Y=3;
+  const put=(txt,x,img)=>{for(const ch of txt){const g=glyph(ch);if(!g)continue;const w=g[1]-g[0];c.drawImage(img||num,g[0],0,w,14,(x+(ADV-w)/2)*S,Y*S,w*S,14*S);x+=ADV}};
+  const m=String(f.mag),t=String(f.max);
+  put(m,78-m.length*ADV);   // số trong băng (vàng): canh phải sát dấu /
+  put(t,90,numW||num);       // số dự trữ (trắng)
+}
+let HUD_CUR=null;
+function hudFireToggle(){
+  if(!HUD_CUR||!HUD_CUR.forms||HUD_CUR.forms.length<2)return;
+  HUD_FIRE=(HUD_FIRE+1)%HUD_CUR.forms.length;
+  const cv=document.querySelector('#phud .hud canvas');if(cv)hudDraw(cv,HUD_CUR);
+  const im=document.querySelector('#phud .hud .hi img'),f=HUD_CUR.forms[HUD_FIRE];
+  if(im){if(!im.dataset.s0)im.dataset.s0=im.getAttribute('src');im.src=f.icon?HUD_DIR+'ICON/'+encodeURIComponent(f.icon):im.dataset.s0}
+}
+function hudSkill(code){   // ô kỹ năng ở góc phải (HUD_SKILL theo mã gốc)
+  const K=window.HUD_SKILL||{};let c=String(code||'').replace(/^.*?BUYWEAPON_INFO_/i,'').trim().toLowerCase();
+  while(c){if(K[c])return K[c];const i=c.lastIndexOf('_');if(i<=0)break;c=c.slice(0,i)}return null;
+}
+function hudCharge(code){   // skin giữ chuột tụ lực (HUD_CHARGE) hoặc súng có thanh charge trong BF005 (HUD_GAUGE)
+  const C=window.HUD_CHARGE||{},G=window.HUD_GAUGE||{};let c=String(code||'').replace(/^.*?BUYWEAPON_INFO_/i,'').trim().toLowerCase();
+  while(c){if(C[c]||G[c])return 1;const i=c.lastIndexOf('_');if(i<=0)break;c=c.slice(0,i)}return 0;
+}
+function hudHTML(r,j){
+  const code=r.imgs&&r.imgs[j]||r.img;
+  const a=ammoOf([code])||hudAmmoWL(r),ic=hudImg(r,j);
+  if(!a&&!ic)return '';   // vũ khí cận chiến (không có số đạn) vẫn hiện icon LINE
+  HUD_FIRE=0;HUD_CUR=a;if(a)a.forms=hudForms(code,a);
+  if(a)setTimeout(()=>{const cv=document.querySelector('#phud .hud canvas');if(cv)hudDraw(cv,a)},0);
+  const arrow=`<svg class="ha" viewBox="0 0 14 9"><path d="M2 3h8.5M8.5 1l2.5 2-2.5 2" fill="none" stroke="#ff7a1a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 6.5H3.5M5.5 4.5 3 6.5l2.5 2" fill="none" stroke="#ff7a1a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const chg=hudCharge(code),sk=hudSkill(code),key=a&&a.key;
+  const keyHTML=key?arrow+(a.forms&&a.forms.length>1?`<span class="hk" style="cursor:pointer" title="Bấm để chuyển dạng" onclick="hudFireToggle()">${key}</span>`:`<span class="hk">${key}</span>`):'';
+  const skHTML=sk?`<img class="sk${key?' sk2':''}" alt="" src="${HUD_DIR+sk}">`:'';   // ô kỹ năng; có ô phím thì nằm bên trái mũi tên + phím (như M14EBR-S)
+  return `<div class="hud${chg?' chg':''}${a?'':' noammo'}" title="${a?'Số đạn theo BF005 (băng / dự trữ)':''}">${chg?'<span class="cg"></span>':''}${a?'<canvas width="600" height="63"></canvas>':''}<div class="hw"><span class="hi">${ic}</span></div>${skHTML}${keyHTML}</div>`;
+}
+if(!document.getElementById('hudSvgDefs')){const d=document.createElement('div');d.id='hudSvgDefs';d.style.cssText='position:absolute;width:0;height:0;overflow:hidden';
+  d.innerHTML='<svg width="0" height="0"><filter id="hudSolid" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncA type="linear" slope="2.6"/></feComponentTransfer></filter></svg>';document.body.appendChild(d)}
+function openPop(r,j){
+  POPROW=r;tip.style.display='none';sp.style.display='none';
+  $('ptitle').textContent=r.name;
+  $('ptgl').innerHTML=r.imgs.length>1?r.imgs.map((x,k)=>`<button type="button" data-j="${k}">${esc(r.labels&&r.labels[k]||btnLabel(x,k))}</button>`).join(''):'';
+  const rows=CFG.POPUP_REGIONS.map(n=>{
+    const i=REGIONS.findIndex(g=>g.name.trim().toLowerCase()===n.toLowerCase());
+    const has=i>=0&&r.reg[i];
+    const v=has?esc((r.disp&&r.disp[i])||r.reg[i]):'–';
+    const cls=[has&&r.rm[i]?'rm':'',has&&OFF_RE.test(v)?'off':''].filter(Boolean).join(' ');
+    return `<tr${cls?` class="${cls}"`:''}><td>${esc(n)}</td><td class="sep">|</td><td>${v}</td></tr>`;
+  }).join('');
+  $('preg').innerHTML=`<table>${rows}</table><div class="hudw" id="phud"></div>`;
+  const cut=new RegExp('^.*?'+CFG.STRIP_PREFIX.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i');
+  const ids=uniq(r.imgs).map(x=>CFG.POPUP_STRIP_PREFIX?x.replace(cut,''):x);
+  // 1 mã: "System Name: <mã>" trên 1 dòng; nhiều mã: "System Name:" rồi xuống dòng liệt kê từng mã
+  const names=ids.map(esc);
+  $('pyl').innerHTML='<span class="lb">System Name:</span>'+(names.length>1?'<br>'+names.join('<br>'):' '+(names[0]||'(no image name)'));
+  popPic(j||0);
+  $('pop').classList.add('on');
+}
+function closePop(){$('pop').classList.remove('on');$('ppic').innerHTML='';POPROW=null}
+$('pclose').onclick=closePop;
+$('pop').addEventListener('click',e=>{
+  if(e.target===$('pop')){closePop();return}
+  const b=e.target.closest('#ptgl button');if(b&&POPROW)popPic(+b.dataset.j);
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePop()});
+
+/* ================= KHỞI CHẠY (mỗi lần F5 tải lại Sheet) ================= */
+$('btnSearch').onclick=()=>{state.page=1;render()};
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){state.page=1;render()}});
+$('q').addEventListener('input',(()=>{let t;return()=>{clearTimeout(t);t=setTimeout(()=>{state.page=1;render()},200)}})());   // gõ tới đâu lọc tới đó, không cần bấm Search
+$('btnReset').onclick=resetAll;
+
+(async function init(){
+  try{
+    await loadManifest();
+    let refs=[];
+    if(CFG.TAB_LIST){                                   // đọc danh sách tab từ tab "TABS" (nếu có)
+      try{
+        let names=null;
+        if(CFG.API_KEY){try{const g=await apiGrids([CFG.TAB_LIST]);if(g[0]&&g[0].length)names=g[0].map(rw=>fvc(rw&&rw.values&&rw.values[0]))}catch(e){}}   // đọc bằng API: không bị bộ lọc
+        if(!names){
+          const t=await loadSheet(CFG.TAB_LIST,0);
+          const h0=cellStr(t.rows[0]&&t.rows[0].c&&t.rows[0].c[0]);
+          if(/^weapon name$/i.test(h0)||t.cols.some(c=>/^weapon name$/i.test(c.label||'')))throw 0;   // không có tab TABS: Google trả về tab dữ liệu => bỏ qua
+          names=t.rows.map(r=>cellStr(r.c&&r.c[0]));
+        }
+        names=names.filter(x=>x&&!x.startsWith('#')&&x.toLowerCase()!==CFG.TAB_LIST.toLowerCase());
+        if(names.length&&names.length<=40)refs=uniq(names);
+      }catch(e){}
+    }
+    if(!refs.length)refs=(CFG.SHEETS&&CFG.SHEETS.length?CFG.SHEETS:['']).map(String);
+    let res=null,apiNote='';
+    if(CFG.API_KEY){                                    // có khoá API: đọc thẳng bằng Sheets API (không bị bộ lọc ảnh hưởng)
+      try{
+        const g=await apiGrids(refs);
+        res=g.map(rd=>rd&&rd.length?{status:'fulfilled',value:apiTable(rd),api:true}:{status:'rejected'});
+        if(!res.some(x=>x.status==='fulfilled'))throw new Error('không tìm thấy tab');
+      }catch(e){res=null;apiNote=' · Không đọc được bằng Sheets API ('+e.message+'), đang dùng cách đọc thường - dòng bị bộ lọc ẩn trong Sheet có thể không hiện'}
+    }
+    if(!res)res=await Promise.allSettled(refs.map(r=>loadSheet(r)));
+    const ok=[],sig=new Set(),missing=[];
+    res.forEach((x,i)=>{
+      if(x.status!=='fulfilled')return;
+      const t=canon(x.api?x.value:parseTable(x.value));
+      // Khi tên tab không tồn tại, Google trả về tab đầu tiên => nhận ra bằng nội dung trùng với tab đã đọc và bỏ qua
+      const sg=t.rows.slice(0,8).map(r=>r.join('\u0001')).join('\u0002');
+      if(t.rows.length&&sig.has(sg)){missing.push(refs[i]||'(đầu tiên)');return}
+      sig.add(sg);
+      ok.push({tab:/^\d*$/.test(refs[i].trim())?'':refs[i].trim(),...t});
+    });
+    if(!ok.length)throw res.find(x=>x.status==='rejected')?.reason||new Error('Không đọc được tab nào.');
+    const bad=[...refs.filter((_,i)=>res[i].status==='rejected'),...missing];
+    const seen=new Set();
+    const items=ok.flatMap(x=>x.rows.map(r=>({r,tab:x.tab}))).filter(({r,tab})=>{const k=tab+'\u0001'+r.join('\u0001');if(seen.has(k))return false;seen.add(k);return true});
+    build(ok[0].headers,items);
+    $('ver').textContent=(bad.length?'Không thấy tab: '+bad.join(', '):'')+apiNote;   // bình thường để trống; chỉ hiện khi có cảnh báo
+  }catch(err){
+    $('ver').textContent='';$('msg').textContent=err.message;$('msg').className='err';return;
+  }
+  F.region=-1;buildFilters();render();
+})();
+</script>
+<script src="/nav.js"></script>
+</body>
+</html>

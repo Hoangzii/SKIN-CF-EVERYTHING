@@ -94,7 +94,7 @@ label.chk{display:flex;align-items:center;gap:6px;font-size:14px;cursor:pointer}
 #pop .pbox{position:relative;width:max-content;min-width:min(780px,100%);max-width:100%;max-height:92vh;overflow:auto;background:var(--card);color:var(--tx);border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 #pop .phd{background:var(--label);color:var(--label-tx);padding:16px 52px 16px 22px;font-size:18px;font-weight:700;line-height:1.3}
 #pop .px{position:absolute;top:12px;right:16px;font:700 22px/1 'Lexend',sans-serif;cursor:pointer;user-select:none;color:var(--label-tx)}
-#pop .pbd{display:flex;flex-wrap:nowrap;gap:24px;padding:20px 22px;align-items:center}   /* hình bên trái, tên khu vực bên phải: tên dài thì popup kéo ngang, không xuống dòng */
+#pop .pbd{display:flex;flex-wrap:nowrap;gap:24px;padding:20px 22px;align-items:stretch}   /* hình bên trái, tên khu vực bên phải: tên dài thì popup kéo ngang, không xuống dòng */
 #pop .pleft{flex:0 0 308px;width:308px;min-width:0}
 #pop .ppic{position:relative;height:200px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:6px}
 #pop .ppic img.w{max-width:92%;max-height:170px;object-fit:contain}
@@ -102,7 +102,18 @@ label.chk{display:flex;align-items:center;gap:6px;font-size:14px;cursor:pointer}
 #pop .L-tl{left:0;top:0}#pop .L-tr{right:4px;top:4px}#pop .L-bl{left:6px;bottom:6px}#pop .L-br{right:4px;bottom:4px}
 #pop .tgl{display:flex;flex-wrap:wrap;justify-content:center;padding:10px 0 0}
 #pop .tgl button{flex:0 1 auto;height:auto;font-size:12px;padding:5px 12px}
-#pop .preg{flex:1 0 auto;font-size:14px;line-height:1.9}
+#pop .preg{flex:1 0 auto;font-size:14px;line-height:1.5;display:flex;flex-direction:column;gap:14px;min-width:300px}
+#pop .preg table{width:100%}
+#pop .preg tr{border-bottom:1px solid var(--line)}
+#pop .preg tr:last-child{border-bottom:0}
+#pop .preg td{padding:7px 0!important}
+#pop .preg td:first-child{width:1%;text-align:left!important;font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--sub);padding-right:18px!important}
+#pop .preg td.sep{display:none}
+#pop .preg td:last-child{font-weight:600}
+/* HUD đạn: góc dưới-phải vùng trắng */
+#pop .hudw{margin-top:auto;align-self:flex-end;line-height:0}
+#pop .hudw:empty{display:none}
+
 @media (max-width:700px){#pop .pbd{flex-wrap:wrap}#pop .pleft{flex:1 1 100%;width:auto}}   /* màn hình điện thoại: hình nằm trên */
 #pop .preg table{border-collapse:collapse}
 #pop .preg td{vertical-align:top;padding:0;white-space:nowrap}
@@ -114,6 +125,21 @@ label.chk{display:flex;align-items:center;gap:6px;font-size:14px;cursor:pointer}
 #pop .preg tr.off td.sep{text-decoration:none}
 #pop .pyl{width:0;min-width:100%;box-sizing:border-box;background:#000;color:#fbdf89;padding:12px 22px;font-size:14px;font-weight:700;line-height:1.7;text-align:left;word-break:break-all}
 #pop .pyl .lb{color:#fff}
+/* HUD đạn kiểu trong game (góc dưới-phải dải đen): nền + số lấy từ HUD của game (TEX\UI\PLAYMAIN\AMMO_BG, MIDDLENUM) */
+#pop .pyl.hashud{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+#pop .pyl .pyt{min-width:0;flex:1 1 auto;align-self:center}
+#pop .hud{position:relative;width:240px;height:66px;flex:0 0 auto;line-height:0;word-break:normal}   /* kích thước gốc 1:1 như HUD trong game */
+#pop .hud canvas{position:absolute;left:0;bottom:11px;width:200px;height:21px}
+#pop .hud .hw{position:absolute;right:7px;bottom:15px;display:flex;align-items:flex-end;justify-content:flex-end}
+#pop .hud .hw .hi{display:flex;align-items:flex-end;justify-content:flex-end}
+#pop .hud .hw img.line{display:block}   /* icon game: giữ nguyên cỡ gốc */
+#pop .hud .hw img.fake{display:block;max-width:150px;max-height:44px;object-fit:contain;filter:grayscale(1) brightness(.42) contrast(1.25) drop-shadow(1px 0 0 #f2f2f2) drop-shadow(-1px 0 0 #f2f2f2) drop-shadow(0 1px 0 #f2f2f2) drop-shadow(0 -1px 0 #f2f2f2)}
+#pop .hud .hk{user-select:none;position:absolute;right:0;bottom:0;width:17px;height:17px;box-sizing:border-box;border:1px solid #2b2b2b;border-radius:3px;background:linear-gradient(180deg,#fafafa,#c9c9c9 55%,#8d8d8d);box-shadow:inset 0 0 0 1px rgba(255,255,255,.6);color:#111;font:900 12px/15px Arial,sans-serif;text-align:center}
+#pop .hud.chg{margin-bottom:12px}
+#pop .hud .sk{position:absolute;right:-4px;bottom:-1px;display:block}   /* ô kỹ năng gốc (vd QBZ03 天罚, Balisong) ở góc phải, cỡ 1:1 */
+#pop .hud .sk.sk2{right:33px;bottom:-1px}
+#pop .hud .cg{position:absolute;right:-7px;bottom:-12px;width:158px;height:18px;background:url(HUD/charge_full.png) 0 0 no-repeat;pointer-events:none}   /* khung cuối (tĩnh) của LoopCompleteChargeGuage */
+#pop .hud .ha{position:absolute;right:18px;bottom:10px;width:14px;height:9px}
 .item{cursor:pointer}
 
 #msg{text-align:center;color:var(--sub);padding:30px;font-size:14px}
@@ -142,6 +168,10 @@ label.chk{display:flex;align-items:center;gap:6px;font-size:14px;cursor:pointer}
 <div id="pop"><div class="pbox"><div class="phd" id="ptitle"></div><span class="px" id="pclose">&times;</span><div class="pbd"><div class="pleft"><div class="ppic" id="ppic"></div><div class="tgl" id="ptgl"></div></div><div class="preg" id="preg"></div></div><div class="pyl" id="pyl"></div></div></div>
 <div id="modal"><div class="box"><div id="mimg"></div><span class="x" id="mx">X</span></div></div>
 
+<script src="../weapon/ammo.js" onerror="void 0"></script>
+<script src="../weapon/hudattr.js" onerror="void 0"></script>
+<script src="../weapon/hudcharge.js" onerror="void 0"></script>
+<script src="HUD/ICON/index.js" onerror="void 0"></script>
 <script>
 /* ================= CẤU HÌNH ================= */
 const CFG = {
@@ -666,9 +696,116 @@ function popPic(j){
   const ly=CFG.LAYERS.map((L,k)=>r.layers[k].length
     ?`<div class="ly ${L.pos}">${r.layers[k].map(v=>imgTag(layerSrcList(v,L),'b',v)).join('')}</div>`:'').join('');
   $('ppic').innerHTML=img;   // chỉ hình cột IMAGE, không có lớp skin/tag/badge
+  const ph=$('phud');if(ph)ph.innerHTML=hudHTML(r,j);   // số đạn + icon theo đúng biến thể đang chọn (vd ExtendMag 25/85)
   $('ptgl').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.j===j));
 }
 const OFF_RE=/\b(cancel+ed|delayed)\b/i;
+/* HUD đạn: số đạn lấy từ BF005 (weapon/ammo.js do build-regions.js tạo).
+   Mã cột IMAGE (bỏ BUYWEAPON_INFO_) -> thử nguyên mã, rồi bỏ dần từng đoạn _xxx ở cuối (skin dùng số đạn của súng gốc). Dao / không có số đạn => ẩn HUD */
+function ammoOf(codes){
+  const A=window.AMMO_DATA;if(!A)return null;let hit=null,key=0;
+  for(const c0 of codes){let c=String(c0||'').toLowerCase().replace(/\.(png|jpe?g|webp)$/,'').replace(/^.*?buyweapon_info_/,'').trim();
+    while(c){const a=A[c];if(a){if(!hit)hit=a;if(a[2]){key=a[2];break}}const i=c.lastIndexOf('_');if(i<=0)break;c=c.slice(0,i)}
+    if(hit)break}
+  if(!hit||hit[0]<=0||hit[0]>=1000)return null;
+  return {mag:hit[0],max:hit[1],key:key||hit[2]};
+}
+/* icon game HUD/ICON/<mã>.png (build-hud.js): tra theo mã cột IMAGE, bỏ dần đoạn _xxx ở cuối;
+   so khớp cả khi khác dấu - _ khoảng trắng (M82A1_S_BornBeast = M82A1_S_Born_Beast);
+   không thấy => dùng icon chung của cùng WEAPON LIST (vd Cow Rifle AK47-SIA Noble Gold -> icon AK47-Beast) */
+const hudNorm=s=>String(s||'').toLowerCase().replace(/[\s_\-]+/g,'');
+let HUD_N=null,HUD_WL=null;
+function hudFind(code){
+  const LI=window.HUD_ICON;if(!LI)return null;
+  if(!HUD_N){HUD_N={};for(const [k,f] of Object.entries(LI)){const n=hudNorm(k);if(!HUD_N[n])HUD_N[n]=f}}
+  let c=String(code||'').replace(/\.(png|jpe?g|webp)$/i,'').replace(/^.*?BUYWEAPON_INFO_/i,'').trim();
+  while(c){const lc=c.toLowerCase(),f=LI[lc]||LI[lc.replace(/-/g,'')]||HUD_N[hudNorm(lc)];if(f)return f;
+    const i=Math.max(c.lastIndexOf('_'),c.lastIndexOf(' '));if(i<=0)break;c=c.slice(0,i)}
+  return null;
+}
+function hudWL(r){
+  if(!HUD_WL){HUD_WL={};const cnt={};
+    for(const x of ROWS){const w=hudNorm(x.raw[CFG.COL.weapon]);if(!w)continue;for(const c of x.imgs){const f=hudFind(c);if(f){const m=cnt[w]||(cnt[w]={});m[f]=(m[f]||0)+1}}}
+    for(const [w,m] of Object.entries(cnt))HUD_WL[w]=Object.entries(m).sort((a,b)=>b[1]-a[1])[0][0]}
+  return HUD_WL[hudNorm(r.raw&&r.raw[CFG.COL.weapon])]||null;
+}
+let HUD_AWL=null;
+function hudAmmoWL(r){   // mã hình không có trong BF005 (vd skin SkinMark) => lấy số đạn của cùng WEAPON LIST
+  if(!HUD_AWL){HUD_AWL={};const cnt={};
+    for(const x of ROWS){const w=hudNorm(x.raw[CFG.COL.weapon]);if(!w)continue;for(const c of x.imgs){const q=ammoOf([c]);if(q){const k=JSON.stringify(q),m=cnt[w]||(cnt[w]={});m[k]=(m[k]||0)+1}}}
+    for(const [w,m] of Object.entries(cnt))HUD_AWL[w]=JSON.parse(Object.entries(m).sort((a,b)=>b[1]-a[1])[0][0])}
+  return HUD_AWL[hudNorm(r.raw&&r.raw[CFG.COL.weapon])]||null;
+}
+function hudImg(r,j){
+  const f=hudFind(r.imgs[j]||r.img)||hudWL(r);
+  if(!f)return '';   // chưa có icon game => không hiện hình
+  return `<img class="line" alt="" src="${esc(HUD_DIR+'ICON/'+encodeURIComponent(f))}" onerror="this.remove()">`;
+}
+function hudNext(im){
+  let l=[];try{l=JSON.parse(im.dataset.l||'[]')}catch(e){}
+  const n=l.shift();if(!n){im.remove();return}
+  im.dataset.l=JSON.stringify(l);
+  if(n.startsWith('FAKE:')){im.className='fake';im.src=n.slice(5)}else im.src=n;
+}
+const HUD_DIR='HUD/';
+const HUD_GLYPH=[[5,13],[15,28],[30,42],[43,56],[57,70],[71,84],[86,97],[99,112],[113,126],[127,140]];   // 1 2 3 4 5 6 7 8 9 0 trong num_gold.png
+const hudImgs={};
+function hudLoad(n){return hudImgs[n]||(hudImgs[n]=new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=HUD_DIR+n}))}
+let HUD_FIRE=0;   // dạng đang hiện (bấm ô phím để đổi)
+const hudKey=code=>String(code||'').replace(/^.*?BUYWEAPON_INFO_/i,'').trim();
+function hudChain(code,M){let c=hudKey(code).toLowerCase();while(c){if(M[c])return c;const i=c.lastIndexOf('_');if(i<=0)break;c=c.slice(0,i)}return null}
+/* Các dạng của vũ khí: dạng 0 = số đạn của skin; vũ khí chuyển dạng (HUD_LINK từ LinkWeaponIndex trong BF005) có thêm dạng 1
+   mỗi dạng: {mag,max,bar,icon}. bar = dải AMMO (GunAttributeIcon) hoặc gán tay HUD_FIREBAR; icon = icon HUD của dạng đó cho đúng skin */
+function hudForms(code,a){
+  const L=window.HUD_LINK||{},F=window.HUD_FIREBAR||{},lb=hudChain(code,L),fb=hudChain(code,F),fix=fb?F[fb]:'';
+  const f0={mag:a.mag,max:a.max,bar:(lb&&L[lb][0][3])||fix,icon:null};
+  if(!lb)return [f0];
+  const o=L[lb][1],tail=hudKey(code).slice(lb.length);   // vd G36C_Specular_GTHV_NM -> G36C_Specular_Carbine_GTHV_NM
+  const ic=o[0].toLowerCase()!==lb?(hudFind(o[0]+tail)||hudFind(o[0])):null;
+  return [f0,{mag:o[1]||a.mag,max:o[2]||a.max,bar:o[3]||fix,icon:ic}];
+}
+async function hudDraw(cv,a){
+  const f=a.forms?a.forms[HUD_FIRE%a.forms.length]:a;
+  const [bg,num,numW]=await Promise.all([hudLoad(f.bar?f.bar+'.png':'ammo_bg.png'),hudLoad('num_gold.png'),hudLoad('num_white.png')]);
+  if(!bg||!num||!cv.isConnected)return;
+  const S=3,c=cv.getContext('2d');cv.width=200*S;cv.height=21*S;c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+  c.drawImage(bg,0,0,200*S,21*S);   // nền gốc của game, không thêm gì
+  const glyph=d=>HUD_GLYPH[d==='0'?9:+d-1],ADV=12,Y=3;
+  const put=(txt,x,img)=>{for(const ch of txt){const g=glyph(ch);if(!g)continue;const w=g[1]-g[0];c.drawImage(img||num,g[0],0,w,14,(x+(ADV-w)/2)*S,Y*S,w*S,14*S);x+=ADV}};
+  const m=String(f.mag),t=String(f.max);
+  put(m,78-m.length*ADV);   // số trong băng (vàng): canh phải sát dấu /
+  put(t,90,numW||num);       // số dự trữ (trắng)
+}
+let HUD_CUR=null;
+function hudFireToggle(){
+  if(!HUD_CUR||!HUD_CUR.forms||HUD_CUR.forms.length<2)return;
+  HUD_FIRE=(HUD_FIRE+1)%HUD_CUR.forms.length;
+  const cv=document.querySelector('#phud .hud canvas');if(cv)hudDraw(cv,HUD_CUR);
+  const im=document.querySelector('#phud .hud .hi img'),f=HUD_CUR.forms[HUD_FIRE];
+  if(im){if(!im.dataset.s0)im.dataset.s0=im.getAttribute('src');im.src=f.icon?HUD_DIR+'ICON/'+encodeURIComponent(f.icon):im.dataset.s0}
+}
+function hudSkill(code){   // ô kỹ năng ở góc phải (HUD_SKILL theo mã gốc)
+  const K=window.HUD_SKILL||{};let c=String(code||'').replace(/^.*?BUYWEAPON_INFO_/i,'').trim().toLowerCase();
+  while(c){if(K[c])return K[c];const i=c.lastIndexOf('_');if(i<=0)break;c=c.slice(0,i)}return null;
+}
+function hudCharge(code){   // skin giữ chuột tụ lực (HUD_CHARGE) hoặc súng có thanh charge trong BF005 (HUD_GAUGE)
+  const C=window.HUD_CHARGE||{},G=window.HUD_GAUGE||{};let c=String(code||'').replace(/^.*?BUYWEAPON_INFO_/i,'').trim().toLowerCase();
+  while(c){if(C[c]||G[c])return 1;const i=c.lastIndexOf('_');if(i<=0)break;c=c.slice(0,i)}return 0;
+}
+function hudHTML(r,j){
+  const code=r.imgs&&r.imgs[j]||r.img;
+  const a=ammoOf([code])||hudAmmoWL(r),ic=hudImg(r,j);
+  if(!a&&!ic)return '';   // vũ khí cận chiến (không có số đạn) vẫn hiện icon LINE
+  HUD_FIRE=0;HUD_CUR=a;if(a)a.forms=hudForms(code,a);
+  if(a)setTimeout(()=>{const cv=document.querySelector('#phud .hud canvas');if(cv)hudDraw(cv,a)},0);
+  const arrow=`<svg class="ha" viewBox="0 0 14 9"><path d="M2 3h8.5M8.5 1l2.5 2-2.5 2" fill="none" stroke="#ff7a1a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 6.5H3.5M5.5 4.5 3 6.5l2.5 2" fill="none" stroke="#ff7a1a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const chg=hudCharge(code),sk=hudSkill(code),key=a&&a.key;
+  const keyHTML=key?arrow+(a.forms&&a.forms.length>1?`<span class="hk" style="cursor:pointer" title="Bấm để chuyển dạng" onclick="hudFireToggle()">${key}</span>`:`<span class="hk">${key}</span>`):'';
+  const skHTML=sk?`<img class="sk${key?' sk2':''}" alt="" src="${HUD_DIR+sk}">`:'';   // ô kỹ năng; có ô phím thì nằm bên trái mũi tên + phím (như M14EBR-S)
+  return `<div class="hud${chg?' chg':''}${a?'':' noammo'}" title="${a?'Số đạn theo BF005 (băng / dự trữ)':''}">${chg?'<span class="cg"></span>':''}${a?'<canvas width="600" height="63"></canvas>':''}<div class="hw"><span class="hi">${ic}</span></div>${skHTML}${keyHTML}</div>`;
+}
+if(!document.getElementById('hudSvgDefs')){const d=document.createElement('div');d.id='hudSvgDefs';d.style.cssText='position:absolute;width:0;height:0;overflow:hidden';
+  d.innerHTML='<svg width="0" height="0"><filter id="hudSolid" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncA type="linear" slope="2.6"/></feComponentTransfer></filter></svg>';document.body.appendChild(d)}
 function openPop(r,j){
   POPROW=r;tip.style.display='none';sp.style.display='none';
   $('ptitle').textContent=r.name;
@@ -680,7 +817,7 @@ function openPop(r,j){
     const cls=[has&&r.rm[i]?'rm':'',has&&OFF_RE.test(v)?'off':''].filter(Boolean).join(' ');
     return `<tr${cls?` class="${cls}"`:''}><td>${esc(n)}</td><td class="sep">|</td><td>${v}</td></tr>`;
   }).join('');
-  $('preg').innerHTML=`<table>${rows}</table>`;
+  $('preg').innerHTML=`<table>${rows}</table><div class="hudw" id="phud"></div>`;
   const cut=new RegExp('^.*?'+CFG.STRIP_PREFIX.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i');
   const ids=uniq(r.imgs).map(x=>CFG.POPUP_STRIP_PREFIX?x.replace(cut,''):x);
   // 1 mã: "System Name: <mã>" trên 1 dòng; nhiều mã: "System Name:" rồi xuống dòng liệt kê từng mã

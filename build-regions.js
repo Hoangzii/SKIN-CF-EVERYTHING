@@ -180,3 +180,40 @@ else if (fs.existsSync(path.dirname(OUT))) {
   fs.writeFileSync(OUT, j);
   fs.writeFileSync(OUT_JS, 'window.REGIONS_DATA=' + j + ';');
 }
+
+// ===== SỐ ĐẠN CHO HUD (trang Skin): BF005 -> weapon/ammo.js =====
+// Mỗi mã hình (BigIconName / StandardName, viết thường) -> [đạn mỗi băng (AmmoPerMagazine), tổng đạn dự trữ (MaxAmmo), phím đặc biệt (SpecialKeyIconName Key_N -> N, 0 = không có)]
+// Ưu tiên khu vực theo thứ tự China, Vietnam, West, Brazil, Philippines (khu vực sau chỉ bổ sung mã còn thiếu).
+try {
+  if (fs.existsSync(BF_DIR)) {
+    const ORDER = ['CN', 'VN', 'WE', 'BR', 'PH'], ammo = {};
+    const files = fs.readdirSync(BF_DIR).filter(f => /^BF005[A-Za-z]+\.lta$/i.test(f))
+      .sort((a, b) => { const x = ORDER.indexOf(a.slice(5, -4).toUpperCase()), y = ORDER.indexOf(b.slice(5, -4).toUpperCase()); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y) });
+    for (const f of files) {
+      const t = fs.readFileSync(path.join(BF_DIR, f), 'latin1');
+      for (const b of t.split(/\n\s*\(Weapon\b/)) {
+        const mag = b.match(/\(AmmoPerMagazine\s+(-?\d+)/), max = b.match(/\(MaxAmmo\s+(-?\d+)/);
+        if (!mag || !max) continue;
+        const key = b.match(/\(SpecialKeyIconName\s+"[^"]*Key_(\d+)\.dtx"/i);
+        const v = [+mag[1], +max[1], key ? +key[1] : 0];
+        for (const k of ['BigIconName', 'StandardName']) {
+          const x = b.match(new RegExp('\\(' + k + '\\s+"([^"]*)"'));
+          const c = x && x[1].trim().toLowerCase();
+          if (c && !ammo[c]) ammo[c] = v;
+        }
+      }
+    }
+    if (Object.keys(ammo).length && fs.existsSync(path.join(__dirname, 'weapon'))) {
+      fs.writeFileSync(path.join(__dirname, 'weapon', 'ammo.js'), 'window.AMMO_DATA=' + JSON.stringify(ammo) + ';');
+      console.log('weapon/ammo.js: ' + Object.keys(ammo).length + ' mã có số đạn');
+    }
+  }
+} catch (e) { console.log('Lỗi tạo ammo.js: ' + e.message) }
+
+
+// Dải AMMO theo chế độ bắn + súng có thanh charge (BF005) -> weapon/hudattr.js
+try { require('./build-hudattr.js') } catch (e) { console.log('build-hudattr: ' + e.message) }
+
+// BẢN NHÁP: tên skin 5 khu vực từ VVIPSkinWeaponShift.nut (VVIP WORLD) -> skin/vvipname.js
+try { require('./build-vvipname.js') } catch (e) { console.log('build-vvipname: ' + e.message) }
+try { require('./build-hud.js') } catch (e) { console.log('build-hud: ' + e.message) }   // DTX trong skin|weapon/HUD/AMMOICON_* -> HUD/ICON/*.png

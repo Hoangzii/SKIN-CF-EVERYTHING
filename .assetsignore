@@ -4,3 +4,9 @@ wrangler.jsonc
 node_modules
 ITEMCFT WORLD
 BF005 WORLD
+skin/HUD/AMMOICON_*
+skin/HUD/LINE
+VVIP WORLD
+VVIP_EXTRACT
+re-zip.exe
+weapon/HUD/AMMOICON_*
