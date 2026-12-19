@@ -2,7 +2,7 @@ VVIPSkinWeaponShift_ScriptIndex_Count <- 932
 
 VVIPSkinWeaponShift_ScriptIndex_26 <- {
 	// 무기 명칭
-	WeaponName = "M4A1-D. Cyborg(�urea)",
+	WeaponName = "M4A1-D. Cyborg(Áurea)",
 	// 모델, 텍스�?
 	StandardName = "M4A1_S_Transformers_Goldish",
 	SkinFileName = "ModelTextures/Weapons/QV-M4A1_S_Transformers_Goldish.dtx",
@@ -11,7 +11,7 @@ VVIPSkinWeaponShift_ScriptIndex_26 <- {
 
 VVIPSkinWeaponShift_ScriptIndex_27 <- {
 	// 무기 명칭
-	WeaponName = "D.E-D. Predador(�urea)",
+	WeaponName = "D.E-D. Predador(Áurea)",
 	// 모델, 텍스�?
 	StandardName = "DesertEagle_BornBeast_GOLDISH",
 	SkinFileName = "ModelTextures/Weapons/QV-DesertEagle_BornBeast_GOLDISH.dtx",
@@ -22,7 +22,7 @@ VVIPSkinWeaponShift_ScriptIndex_27 <- {
 
 VVIPSkinWeaponShift_ScriptIndex_28 <- {
 	// 무기 명칭
-	WeaponName = "M82A1-D Predador(�urea)",
+	WeaponName = "M82A1-D Predador(Áurea)",
 	// 모델, 텍스�?
 	StandardName = "M82A1_S_BornBeast_GOLDISH",
 	SkinFileName = "ModelTextures/Weapons/QV-M82A1_S_BornBeast_GOLDISH.dtx",
@@ -32,7 +32,7 @@ VVIPSkinWeaponShift_ScriptIndex_28 <- {
 
 VVIPSkinWeaponShift_ScriptIndex_29 <- {
 	// 무기 명칭
-	WeaponName = "AK-47-D. Cyborg(�urea)",
+	WeaponName = "AK-47-D. Cyborg(Áurea)",
 	// 모델, 텍스�?
 	StandardName = "AK47_K_IronBeast_GOLDISH",
 	SkinFileName = "ModelTextures/Weapons/QV-AK47_K_IronBeast_GOLDISH.dtx",
@@ -41,7 +41,7 @@ VVIPSkinWeaponShift_ScriptIndex_29 <- {
 
 VVIPSkinWeaponShift_ScriptIndex_30 <- {
 	// 무기 명칭
-	WeaponName = "M4A1-S-D. Predador(�urea)",
+	WeaponName = "M4A1-S-D. Predador(Áurea)",
 	// 모델, 텍스�?
 	StandardName = "M4A1_S_BornBeast_GOLDISH",
 	SkinFileName = "ModelTextures/Weapons/QV-M4A1_S_BornBeast_GOLDISH.dtx",
@@ -95,7 +95,7 @@ VVIPSkinWeaponShift_ScriptIndex_34 <- {
 
 VVIPSkinWeaponShift_ScriptIndex_66 <- {
 	// 무기 명칭
-	WeaponName = "AK-47 Drag�o em Chamas(Skin Saara)",
+	WeaponName = "AK-47 Dragão em Chamas(Skin Saara)",
 	// 모델, 텍스�?
 	StandardName = "AK47-Beast_HexiZoulang_M",
 	SkinFileName = "ModelTextures/Weapons/QV_AK47-Beast_HexiZoulang_M.dtx",
@@ -144,7 +144,7 @@ VVIPSkinWeaponShift_ScriptIndex_85 <- {
 
 VVIPSkinWeaponShift_ScriptIndex_86 <- {
 	// 무기 명칭
-	WeaponName = "Thompson-D T(Rob�tica)",
+	WeaponName = "Thompson-D T(Robótica)",
 	// 모델, 텍스�?
 	StandardName = "Thompson_InfernalDragon_Robotics",
 	SkinFileName = "ModelTextures/Weapons/QV_Thompson_InfernalDragon_Robotics.dtx",
@@ -153,7 +153,7 @@ VVIPSkinWeaponShift_ScriptIndex_86 <- {
 
 VVIPSkinWeaponShift_ScriptIndex_89 <- {
 	// 무기 명칭
-	WeaponName = "M4A1-S-Drag�o em Chamas(Skin Nascente)",
+	WeaponName = "M4A1-S-Dragão em Chamas(Skin Nascente)",
 	// 모델, 텍스�?
 	StandardName = "M4A1_S_Beast_MoZi",
 	SkinFileName = "ModelTextures/Weapons/QV-M4A1_S_Beast_MoZi.dtx",
@@ -192,7 +192,7 @@ VVIPSkinWeaponShift_ScriptIndex_110 <- {
 
 VVIPSkinWeaponShift_ScriptIndex_120 <- {
 	// 무기 명칭
-	WeaponName = "AK-47 Drag�o em Chamas(Euforia)",
+	WeaponName = "AK-47 Dragão em Chamas(Euforia)",
 	// 모델, 텍스�?
 	StandardName = "AK47-Beast_BaiHu",
 	ModelFileName = "Models/Weapons/QV-AK47-Beast_M_BaiHu.ltb"
@@ -209,7 +209,7 @@ VVIPSkinWeaponShift_ScriptIndex_120 <- {
 
 VVIPSkinWeaponShift_ScriptIndex_130 <- {
 	// WeaponName
-	WeaponName = "Barrett-Pred.(Rastro El�trico)",
+	WeaponName = "Barrett-Pred.(Rastro Elétrico)",
 	// Model, Skin
 	StandardName = "M82A1_S_BornBeast_CFPass_S1",
 	SkinFileName = "ModelTextures/Weapons/QV-M82A1_S_BornBeast_CFPass_S1.dtx",
@@ -243,7 +243,7 @@ VVIPSkinWeaponShift_ScriptIndex_148 <- {
 
 VVIPSkinWeaponShift_ScriptIndex_169 <- {
 	// 무기 명칭
-	WeaponName = "AK-47 Drag�o em Chamas(Skin �gua Mar.)",
+	WeaponName = "AK-47 Dragão em Chamas(Skin Água Mar.)",
 	// 모델, 텍스�?
 	StandardName = "AK47-Beast_TangChao",
 	SkinFileName = "ModelTextures/Weapons/QV_AK47-Beast_TangChao.dtx",
@@ -473,7 +473,7 @@ VVIPSkinWeaponShift_ScriptIndex_292 <- {
 
 VVIPSkinWeaponShift_ScriptIndex_306 <- {
 	// WeaponName
-	WeaponName = "AN94 Transformer (Skin Para�so Tropical)",
+	WeaponName = "AN94 Transformer (Skin Paraíso Tropical)",
 	// Model, Skin
 	StandardName = "AN94_SpaceShip_TB",
 	ModelFileName = "Models/Weapons/QV-AN94_SpaceShip_M_TB.ltb",
@@ -497,7 +497,7 @@ VVIPSkinWeaponShift_ScriptIndex_306 <- {
 
 VVIPSkinWeaponShift_ScriptIndex_307 <- {
 	// WeaponName
-	WeaponName = "AN94 Transformer (Skin Para�so Tropical)",
+	WeaponName = "AN94 Transformer (Skin Paraíso Tropical)",
 	// Model, Skin
 	StandardName = "AN94_SpaceShip_TB",
 	ModelFileName = "Models/Weapons/QV-AN94_SpaceShip_M_TB.ltb",
@@ -521,7 +521,7 @@ VVIPSkinWeaponShift_ScriptIndex_307 <- {
 
 VVIPSkinWeaponShift_ScriptIndex_308 <- {
 	// WeaponName
-	WeaponName = "AN94 Transformer (Skin Para�so Tropical)",
+	WeaponName = "AN94 Transformer (Skin Paraíso Tropical)",
 	// Model, Skin
 	StandardName = "AN94_SpaceShip_ChangeMode_TB",
 	ModelFileName = "Models/Weapons/QV-AN94_SpaceShip_ChangeMode_TB.ltb",
@@ -540,7 +540,7 @@ VVIPSkinWeaponShift_ScriptIndex_308 <- {
 
 VVIPSkinWeaponShift_ScriptIndex_309 <- {
 	// WeaponName
-	WeaponName = "Scar L-S-Tigre Lunar (Skin Para�so Tropical)",
+	WeaponName = "Scar L-S-Tigre Lunar (Skin Paraíso Tropical)",
 	// Model, Skin
 	StandardName = "ScarLight_S_BaiHu_TO",
 	SkinFileName = "ModelTextures/Weapons/QV-ScarLight_S_BaiHu_TO.dtx",
@@ -555,7 +555,7 @@ VVIPSkinWeaponShift_ScriptIndex_309 <- {
 
 VVIPSkinWeaponShift_ScriptIndex_310 <- {
 	// WeaponName
-	WeaponName = "Scar L-S-Tigre Lunar (Skin Para�so Tropical)",
+	WeaponName = "Scar L-S-Tigre Lunar (Skin Paraíso Tropical)",
 	// Model, Skin
 	StandardName = "ScarLight_S_BaiHu_TO",
 	SkinFileName = "ModelTextures/Weapons/QV-ScarLight_S_BaiHu_TO.dtx",
@@ -570,7 +570,7 @@ VVIPSkinWeaponShift_ScriptIndex_310 <- {
 
 VVIPSkinWeaponShift_ScriptIndex_311 <- {
 	// WeaponName
-	WeaponName = "QBZ-03-Diamante (Skin Para�so Tropical)",
+	WeaponName = "QBZ-03-Diamante (Skin Paraíso Tropical)",
 	// Model, Skin
 	StandardName = "QBZ03_Jewelry_TO",
 	ModelFileName = "Models/Weapons/QV-QBZ03_Jewelry_TO.ltb",
@@ -842,7 +842,7 @@ VVIPSkinWeaponShift_ScriptIndex_398 <- {
 
 VVIPSkinWeaponShift_ScriptIndex_399 <- {
 	// WeaponName
-	WeaponName = "Kar-98K-Sat�lite(Skin Serpina)",
+	WeaponName = "Kar-98K-Satélite(Skin Serpina)",
 	// Model, Skin
 	StandardName = "Kar98k_Satellite_Medusa",
 	SkinFileName = "ModelTextures/WEAPONS/QV-Kar98k_Satellite_Medusa.dtx",
@@ -974,7 +974,7 @@ VVIPSkinWeaponShift_ScriptIndex_433 <- {
 
 VVIPSkinWeaponShift_ScriptIndex_466 <- {
 	// WeaponName
-	WeaponName = "Scar L-S-Tigre L.(Divis�o de Elite)",
+	WeaponName = "Scar L-S-Tigre L.(Divisão de Elite)",
 	// Model, Skin
 	StandardName = "ScarLight_S_BaiHu_OliveDrab",
 	SkinFileName = "ModelTextures/WEAPONS/QV-ScarLight_S_BaiHu_OliveDrab.dtx",
@@ -989,7 +989,7 @@ VVIPSkinWeaponShift_ScriptIndex_466 <- {
 
 VVIPSkinWeaponShift_ScriptIndex_467 <- {
 	// WeaponName
-	WeaponName = "Scar L-S-Tigre L.(Divis�o de Elite)",
+	WeaponName = "Scar L-S-Tigre L.(Divisão de Elite)",
 	// Model, Skin
 	StandardName = "ScarLight_S_BaiHu_OliveDrab",
 	SkinFileName = "ModelTextures/WEAPONS/QV-ScarLight_S_BaiHu_OliveDrab.dtx",
@@ -1004,7 +1004,7 @@ VVIPSkinWeaponShift_ScriptIndex_467 <- {
 
 VVIPSkinWeaponShift_ScriptIndex_468 <- {
 	// WeaponName
-	WeaponName = "D.E.-Pred. (Divis�o de Elite)",
+	WeaponName = "D.E.-Pred. (Divisão de Elite)",
 	// Model, Skin
 	StandardName = "DesertEagle_BornBeast_OliveDrab",
 	SkinFileName = "ModelTextures/WEAPONS/QV-DesertEagle_BornBeast_OliveDrab.dtx",
@@ -1021,7 +1021,7 @@ VVIPSkinWeaponShift_ScriptIndex_468 <- {
 
 VVIPSkinWeaponShift_ScriptIndex_497 <- {
 	// WeaponName
-	WeaponName = "QBZ-03-S-K-Fera Unic�rnio(Skin Prisma)",
+	WeaponName = "QBZ-03-S-K-Fera Unicórnio(Skin Prisma)",
 	// Model, Skin
 	StandardName = "QBZ03_UnicornBeast_Prism",
 	SkinFileName = "ModelTextures/WEAPONS/QV-QBZ03_UnicornBeast_Prism.dtx",
@@ -1036,13 +1036,13 @@ VVIPSkinWeaponShift_ScriptIndex_497 <- {
 
 VVIPSkinWeaponShift_ScriptIndex_498 <- {
 	// WeaponName
-	WeaponName = "QBZ-03-S-K-Fera Unic�rnio(Skin Prisma)",
+	WeaponName = "QBZ-03-S-K-Fera Unicórnio(Skin Prisma)",
 	// Model, Skin
 }
 
 VVIPSkinWeaponShift_ScriptIndex_499 <- {
 	// WeaponName
-	WeaponName = "QBZ-03-S-K-Fera Unic�rnio(Skin Prisma)",
+	WeaponName = "QBZ-03-S-K-Fera Unicórnio(Skin Prisma)",
 	// Model, Skin
 	StandardName = "QBZ03_UnicornBeast_Prism",
 	SkinFileName = "ModelTextures/WEAPONS/QV-QBZ03_UnicornBeast_Prism.dtx",
@@ -1057,7 +1057,7 @@ VVIPSkinWeaponShift_ScriptIndex_499 <- {
 
 VVIPSkinWeaponShift_ScriptIndex_500 <- {
 	// WeaponName
-	WeaponName = "QBZ-03-S-K-Fera Unic�rnio(Skin Prisma)",
+	WeaponName = "QBZ-03-S-K-Fera Unicórnio(Skin Prisma)",
 	// Model, Skin
 }
 
@@ -1143,7 +1143,7 @@ VVIPSkinWeaponShift_ScriptIndex_601 <- {
 
 VVIPSkinWeaponShift_ScriptIndex_841 <- {
 	// WeaponName
-	WeaponName = "AWM-N�bula(Ritual Sombrio)",
+	WeaponName = "AWM-Nébula(Ritual Sombrio)",
 	// Model, Skin
 	StandardName = "AWM_RedFrameHawk_HLW26",
 	ModelFileName = "Models/WEAPONS/QV-AWM_RedFrameHawk_HLW26.ltb",
@@ -1161,7 +1161,7 @@ VVIPSkinWeaponShift_ScriptIndex_841 <- {
 
 VVIPSkinWeaponShift_ScriptIndex_842 <- {
 	// WeaponName
-	WeaponName = "AWM-N�bula(Ritual Sombrio)",
+	WeaponName = "AWM-Nébula(Ritual Sombrio)",
 	// Model, Skin
 	StandardName = "AWM_RedFrameHawk_HLW26",
 	ModelFileName = "Models/WEAPONS/QV-AWM_RedFrameHawk_HLW26.ltb",
@@ -1178,7 +1178,7 @@ VVIPSkinWeaponShift_ScriptIndex_842 <- {
 
 VVIPSkinWeaponShift_ScriptIndex_843 <- {
 	// WeaponName
-	WeaponName = "AWM-N�bula(Ritual Sombrio)",
+	WeaponName = "AWM-Nébula(Ritual Sombrio)",
 	// Model, Skin
 	StandardName = "AWM_RedFrameHawk_HLW26",
 	ModelFileName = "Models/WEAPONS/QV-AWM_RedFrameHawk_HLW26.ltb",
@@ -1250,7 +1250,7 @@ VVIPSkinWeaponShift_ScriptIndex_924 <- {
 
 VVIPSkinWeaponShift_ScriptIndex_925 <- {
 	// WeaponName
-	WeaponName = "Famas G2-Asas T�ticas(Starbeat)",
+	WeaponName = "Famas G2-Asas Táticas(Starbeat)",
 	// Model, Skin
 	StandardName = "FAMASG2_NovaLance_NY27",
 	ModelFileName = "Models/WEAPONS/QV-FAMASG2_NovaLance_NY27.ltb",
@@ -1267,7 +1267,7 @@ VVIPSkinWeaponShift_ScriptIndex_925 <- {
 
 VVIPSkinWeaponShift_ScriptIndex_926 <- {
 	// WeaponName
-	WeaponName = "Famas G2-Asas T�ticas(Starbeat)",
+	WeaponName = "Famas G2-Asas Táticas(Starbeat)",
 	// Model, Skin
 	StandardName = "FAMASG2_NovaLance_NY27",
 	ModelFileName = "Models/WEAPONS/QV-FAMASG2_NovaLance_NY27.ltb",
@@ -1283,7 +1283,7 @@ VVIPSkinWeaponShift_ScriptIndex_926 <- {
 
 VVIPSkinWeaponShift_ScriptIndex_927 <- {
 	// WeaponName
-	WeaponName = "Famas G2-Asas T�ticas(Starbeat)",
+	WeaponName = "Famas G2-Asas Táticas(Starbeat)",
 	// Model, Skin
 	StandardName = "FAMASG2_NovaLance_NY27",
 	ModelFileName = "Models/WEAPONS/QV-FAMASG2_NovaLance_NY27.ltb",
@@ -1299,7 +1299,7 @@ VVIPSkinWeaponShift_ScriptIndex_927 <- {
 
 VVIPSkinWeaponShift_ScriptIndex_928 <- {
 	// WeaponName
-	WeaponName = "Famas G2-Asas T�ticas(Starbeat)",
+	WeaponName = "Famas G2-Asas Táticas(Starbeat)",
 	// Model, Skin
 	StandardName = "FAMASG2_NovaLance_NY27",
 	ModelFileName = "Models/WEAPONS/QV-FAMASG2_NovaLance_NY27.ltb",
@@ -1315,7 +1315,7 @@ VVIPSkinWeaponShift_ScriptIndex_928 <- {
 
 VVIPSkinWeaponShift_ScriptIndex_929 <- {
 	// WeaponName
-	WeaponName = "Famas G2-Asas T�ticas(Starbeat)",
+	WeaponName = "Famas G2-Asas Táticas(Starbeat)",
 	// Model, Skin
 	StandardName = "FAMASG2_NovaLance_NY27",
 	ModelFileName = "Models/WEAPONS/QV-FAMASG2_NovaLance_NY27.ltb",
@@ -1331,7 +1331,7 @@ VVIPSkinWeaponShift_ScriptIndex_929 <- {
 
 VVIPSkinWeaponShift_ScriptIndex_930 <- {
 	// WeaponName
-	WeaponName = "Famas G2-Asas T�ticas(Starbeat)",
+	WeaponName = "Famas G2-Asas Táticas(Starbeat)",
 	// Model, Skin
 	StandardName = "FAMASG2_NovaLance_NY27",
 	ModelFileName = "Models/WEAPONS/QV-FAMASG2_NovaLance_NY27.ltb",
@@ -1347,7 +1347,7 @@ VVIPSkinWeaponShift_ScriptIndex_930 <- {
 
 VVIPSkinWeaponShift_ScriptIndex_931 <- {
 	// WeaponName
-	WeaponName = "Barrett M82A1-N�bula(Starbeat)",
+	WeaponName = "Barrett M82A1-Nébula(Starbeat)",
 	// Model, Skin
 	StandardName = "M82A1_IronShark_NY27",
 	SkinFileName = "ModelTextures/WEAPONS/QV-M82A1_IronShark_NY27.dtx",
@@ -1363,7 +1363,7 @@ VVIPSkinWeaponShift_ScriptIndex_931 <- {
 
 VVIPSkinWeaponShift_ScriptIndex_932 <- {
 	// WeaponName
-	WeaponName = "Soco Mortal-Drag�o das Trevas(Starbeat)",
+	WeaponName = "Soco Mortal-Dragão das Trevas(Starbeat)",
 	// Model, Skin
 	StandardName = "Knuckle2_InfernalDragon_NY27",
 	SkinFileName = "ModelTextures/WEAPONS/QV-Knuckle2_InfernalDragon_NY27.dtx",
