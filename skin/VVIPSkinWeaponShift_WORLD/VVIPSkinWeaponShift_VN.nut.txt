@@ -1,4 +1,4 @@
-VVIPSkinWeaponShift_ScriptIndex_Count <- 787
+VVIPSkinWeaponShift_ScriptIndex_Count <- 924
 
 
 VVIPSkinWeaponShift_ScriptIndex_27 <- {
@@ -332,7 +332,7 @@ VVIPSkinWeaponShift_ScriptIndex_234 <- {
 
 VVIPSkinWeaponShift_ScriptIndex_249 <- {
 	// WeaponName
-	WeaponName = "BC-Axe Beast (Long ChÃ¢u)",
+	WeaponName = "BC-Axe Beast (Long Châu)",
 	// Model, Skin
 	StandardName = "BCAxe_Beast_YOD",
 	ModelFileName = "Models/Weapons/QV-BCAxe_Beast_M_YOD.ltb",
@@ -350,7 +350,7 @@ VVIPSkinWeaponShift_ScriptIndex_249 <- {
 
 VVIPSkinWeaponShift_ScriptIndex_250 <- {
 	// WeaponName
-	WeaponName = "BC-Axe Beast (Long ChÃ¢u)",
+	WeaponName = "BC-Axe Beast (Long Châu)",
 	// Model, Skin
 	StandardName = "BCAxe_Beast_YOD",
 	ModelFileName = "Models/Weapons/QV-BCAxe_Beast_M_YOD.ltb",
@@ -370,7 +370,7 @@ VVIPSkinWeaponShift_ScriptIndex_250 <- {
 
 VVIPSkinWeaponShift_ScriptIndex_251 <- {
 	// WeaponName
-	WeaponName = "M200 Cheytac Dominator (Long ChÃ¢u)",
+	WeaponName = "M200 Cheytac Dominator (Long Châu)",
 	// Model, Skin
 	StandardName = "M200Cheytac_Dominator_YOD",
 	ModelFileName = "Models/Weapons/QV-M200Cheytac_Dominator_M_YOD.ltb",
@@ -389,7 +389,7 @@ VVIPSkinWeaponShift_ScriptIndex_251 <- {
 
 VVIPSkinWeaponShift_ScriptIndex_252 <- {
 	// WeaponName
-	WeaponName = "M200 Cheytac Dominator (Long ChÃ¢u)",
+	WeaponName = "M200 Cheytac Dominator (Long Châu)",
 	// Model, Skin
 	StandardName = "M200Cheytac_Dominator_YOD",
 	ModelFileName = "Models/Weapons/QV-M200Cheytac_Dominator_M_YOD.ltb",
@@ -409,7 +409,7 @@ VVIPSkinWeaponShift_ScriptIndex_252 <- {
 
 VVIPSkinWeaponShift_ScriptIndex_253 <- {
 	// WeaponName
-	WeaponName = "QBZ-03-Jewelry (Long ChÃ¢u)",
+	WeaponName = "QBZ-03-Jewelry (Long Châu)",
 	// Model, Skin
 	StandardName = "QBZ03_Jewelry_YOD",
 	ModelFileName = "Models/Weapons/QV-QBZ03_Jewelry_YOD.ltb",
@@ -535,7 +535,7 @@ VVIPSkinWeaponShift_ScriptIndex_308 <- {
 
 VVIPSkinWeaponShift_ScriptIndex_309 <- {
 	// WeaponName
-	WeaponName = "Scar Light-S-Báº¡ch Há»•(T.Ocean)",
+	WeaponName = "Scar Light-S-Baòch HôÒ(T.Ocean)",
 	// Model, Skin
 	StandardName = "ScarLight_S_BaiHu_TO",
 	SkinFileName = "ModelTextures/Weapons/QV-ScarLight_S_BaiHu_TO.dtx",
@@ -550,7 +550,7 @@ VVIPSkinWeaponShift_ScriptIndex_309 <- {
 
 VVIPSkinWeaponShift_ScriptIndex_310 <- {
 	// WeaponName
-	WeaponName = "Scar Light-S-Báº¡ch Há»•(T.Ocean)",
+	WeaponName = "Scar Light-S-Baòch HôÒ(T.Ocean)",
 	// Model, Skin
 	StandardName = "ScarLight_S_BaiHu_TO",
 	SkinFileName = "ModelTextures/Weapons/QV-ScarLight_S_BaiHu_TO.dtx",
@@ -1124,7 +1124,7 @@ VVIPSkinWeaponShift_ScriptIndex_433 <- {
 
 VVIPSkinWeaponShift_ScriptIndex_729 <- {
 	// WeaponName
-	WeaponName = "G36C-Cyber Mirage(HÃ¹ng VÆ°Æ¡ng)",
+	WeaponName = "G36C-Cyber Mirage(Hùng Výõng)",
 	// Model, Skin
 	StandardName = "G36C_Specular_GTHV",
 	SkinFileName = "ModelTextures/WEAPONS/QV-G36C_Specular_GTHV.dtx",
@@ -1140,7 +1140,7 @@ VVIPSkinWeaponShift_ScriptIndex_729 <- {
 
 VVIPSkinWeaponShift_ScriptIndex_730 <- {
 	// WeaponName
-	WeaponName = "G36C-Cyber Mirage(HÃ¹ng VÆ°Æ¡ng)",
+	WeaponName = "G36C-Cyber Mirage(Hùng Výõng)",
 	// Model, Skin
 	StandardName = "G36C_Specular_GTHV",
 	SkinFileName = "ModelTextures/WEAPONS/QV-G36C_Specular_GTHV.dtx",
@@ -1156,7 +1156,7 @@ VVIPSkinWeaponShift_ScriptIndex_730 <- {
 
 VVIPSkinWeaponShift_ScriptIndex_731 <- {
 	// WeaponName
-	WeaponName = "G36C-Cyber Mirage(HÃ¹ng VÆ°Æ¡ng)",
+	WeaponName = "G36C-Cyber Mirage(Hùng Výõng)",
 	// Model, Skin
 	StandardName = "G36C_Specular_GTHV",
 	SkinFileName = "ModelTextures/WEAPONS/QV-G36C_Specular_GTHV.dtx",
@@ -1172,7 +1172,7 @@ VVIPSkinWeaponShift_ScriptIndex_731 <- {
 
 VVIPSkinWeaponShift_ScriptIndex_732 <- {
 	// WeaponName
-	WeaponName = "G36C-Cyber Mirage(HÃ¹ng VÆ°Æ¡ng)",
+	WeaponName = "G36C-Cyber Mirage(Hùng Výõng)",
 	// Model, Skin
 	StandardName = "G36C_Specular_GTHV",
 	SkinFileName = "ModelTextures/WEAPONS/QV-G36C_Specular_GTHV.dtx",
@@ -1205,7 +1205,7 @@ VVIPSkinWeaponShift_ScriptIndex_733 <- {
 
 VVIPSkinWeaponShift_ScriptIndex_466 <- {
 	// WeaponName
-	WeaponName = "Scar Light-S-Báº¡ch Há»•(OliveDrab)",
+	WeaponName = "Scar Light-S-Baòch HôÒ(OliveDrab)",
 	// Model, Skin
 	StandardName = "ScarLight_S_BaiHu_OliveDrab",
 	SkinFileName = "ModelTextures/WEAPONS/QV-ScarLight_S_BaiHu_OliveDrab.dtx",
@@ -1220,7 +1220,7 @@ VVIPSkinWeaponShift_ScriptIndex_466 <- {
 
 VVIPSkinWeaponShift_ScriptIndex_467 <- {
 	// WeaponName
-	WeaponName = "Scar Light-S-Báº¡ch Há»•(OliveDrab)",
+	WeaponName = "Scar Light-S-Baòch HôÒ(OliveDrab)",
 	// Model, Skin
 	StandardName = "ScarLight_S_BaiHu_OliveDrab",
 	SkinFileName = "ModelTextures/WEAPONS/QV-ScarLight_S_BaiHu_OliveDrab.dtx",
@@ -1287,7 +1287,7 @@ VVIPSkinWeaponShift_ScriptIndex_191 <- {
 
 VVIPSkinWeaponShift_ScriptIndex_408 <- {
 	// WeaponName
-	WeaponName = "Barrett Iron Shark Chu TÆ°á»›c(Stream)",
+	WeaponName = "Barrett Iron Shark Chu Týõìc(Stream)",
 	// Model, Skin
 	StandardName = "M82A1_IronShark_ZhuQue_Wns",
 	SkinFileName = "ModelTextures/WEAPONS/QV-M82A1_IronShark_ZhuQue_Wns.dtx",
@@ -1303,7 +1303,7 @@ VVIPSkinWeaponShift_ScriptIndex_408 <- {
 
 VVIPSkinWeaponShift_ScriptIndex_411 <- {
 	// WeaponName
-	WeaponName = "Barrett Iron Shark Chu TÆ°á»›c(Stream)",
+	WeaponName = "Barrett Iron Shark Chu Týõìc(Stream)",
 	// Model, Skin
 	StandardName = "M82A1_IronShark_ZhuQue_Wns",
 	SkinFileName = "ModelTextures/WEAPONS/QV-M82A1_IronShark_ZhuQue_Wns.dtx",
@@ -1384,7 +1384,7 @@ VVIPSkinWeaponShift_ScriptIndex_495 <- {
 
 VVIPSkinWeaponShift_ScriptIndex_429 <- {
 	// WeaponName
-	WeaponName = "AK47-Transformer(Lá»¯ Linh KÃ¬)",
+	WeaponName = "AK47-Transformer(LýÞ Linh KiÌ)",
 	// Model, Skin
 	StandardName = "AK47_K_IronBeast_FXMFDD",
 	ModelFileName = "Models/WEAPONS/QV-AK47_K_IronBeast_FXMFDD_M.ltb",
@@ -1419,7 +1419,7 @@ VVIPSkinWeaponShift_ScriptIndex_787 <- {
 
 VVIPSkinWeaponShift_ScriptIndex_785 <- {
 	// WeaponName
-	WeaponName = "Kar 98K-Satellite(VN Flag)",
+	WeaponName = "Kar 98K-Satellite(CFSSC)",
 	// Model, Skin
 	StandardName = "Kar98k_Satellite_VN26",
 	SkinFileName = "ModelTextures/WEAPONS/QV-Kar98k_Satellite_VN26.dtx",
@@ -1708,4 +1708,331 @@ VVIPSkinWeaponShift_ScriptIndex_579 <- {
 	PVEffectName = "pv_gun_qbz03_jewelry_newyear2026",
 	EffectIndicatorName = " ",
 	IsLoopEffect = "1",
-} 
+}
+
+VVIPSkinWeaponShift_ScriptIndex_482 <- {
+	// WeaponName
+	WeaponName = "QBZ-03-Jewelry(GamingGirl)",
+	// Model, Skin
+	StandardName = "QBZ03_Jewelry_GamingGirl",
+	ModelFileName = "Models/WEAPONS/QV-QBZ03_Jewelry_GamingGirl.ltb",
+	SkinFileName = "ModelTextures/WEAPONS/QV-QBZ03_Jewelry_GamingGirl.dtx",
+	SkinFileName2 = "ModelTextures/WEAPONS/QV-QBZ03_Jewelry_GamingGirl_01.dtx",
+	PViewModelFileName = "Models/PlayerView/PV-QBZ03_Jewelry_GamingGirl",
+	PViewSkinFileName = "ModelTextures/PlayerView/PV-QBZ03_Jewelry_GamingGirl.dtx",
+	PViewSkinFileName2 = "ModelTextures/PlayerView/PV-QBZ03_Jewelry_GamingGirl_01.dtx",
+	PreViewModelFileName = "Models/Weapons/QV-QBZ03_Jewelry_GamingGirl_preview.ltb",
+
+	// Effect
+	PVEffectName = "pv_gun_qbz03_jewelry_gaming_girl_idle, pv_gun_qbz03_jewelry_gaming_girl_reload",
+	EffectIndicatorName = " , reload",
+	IsLoopEffect = "1, 0",
+}
+
+VVIPSkinWeaponShift_ScriptIndex_192 <- {
+	// WeaponName
+	WeaponName = "M4A1-Transformer(DS)",
+	// Model, Skin
+	StandardName = "M4A1_S_Transformers_DS",
+	ModelFileName = "Models/Weapons/QV-M4A1_S_Transformers_DS.ltb",
+	SkinFileName = "ModelTextures/Weapons/QV-M4A1_S_Transformers_DS.dtx",
+	PreViewModelFileName = "Models/Weapons/QV-M4A1_S_IronBeast_DS_PreView.ltb",
+	PViewModelFileName = "Models/PlayerView/PV-M4A1_S_Transformers_DS",
+	PViewSkinFileName = "ModelTextures/PlayerView/PV-M4A1_S_Transformers_DS.dtx",
+	
+	// Effect
+	PVEffectName = "pv_gun_m4a1transformers_01_ds, pv_gun_m4a1transformers_04_ds, pv_gun_m4a1transformers_ds_combo, ",
+	EffectIndicatorName = " , smoke, combo, ",
+	IsLoopEffect = "1, 0, 0, 0",
+}
+
+VVIPSkinWeaponShift_ScriptIndex_602 <- {
+	// WeaponName
+	WeaponName = "Scar Light-S-Baòch HôÒ(Glowing Blue)",
+	// Model, Skin
+	StandardName = "ScarLight_S_BaiHu_Glow_B",
+	SkinFileName = "ModelTextures/WEAPONS/QV-ScarLight_S_BaiHu_Glow_B.dtx",
+	PViewModelFileName = "Models/PlayerView/PV-ScarLight_S_BaiHu_Glow_B",
+	PViewSkinFileName = "ModelTextures/PlayerView/PV-ScarLight_S_BaiHu_Glow_B.dtx",
+	RenderStyleFileName = "RS/SUNGLASS.LTB",
+	
+	//Effect
+	PVEffectName = "pv_vvip_scarlight_s_baihu_glow_b_idle, pv_vvip_scarlight_s_baihu_glow_b_idle_m_start, pv_vvip_scarlight_s_baihu_glow_b_idle_m_hold, pv_vvip_scarlight_s_baihu_glow_b_reload, pv_vvip_scarlight_s_baihu_glow_b_combo, pv_vvip_scarlight_s_baihu_glow_b_spark01, pv_vvip_scarlight_s_baihu_glow_b_spark02",
+	EffectIndicatorName = " , start, , reload01, combo, spark, spark02",
+	IsLoopEffect = "1, 5, 4, 0, 0, 0, 0",
+}
+
+VVIPSkinWeaponShift_ScriptIndex_603 <- {
+	// WeaponName
+	WeaponName = "Scar Light-S-Baòch HôÒ(Glowing Blue)",
+	// Model, Skin
+	StandardName = "ScarLight_S_BaiHu_Glow_B",
+	SkinFileName = "ModelTextures/WEAPONS/QV-ScarLight_S_BaiHu_Glow_B.dtx",
+	PViewModelFileName = "Models/PlayerView/PV-ScarLight_S_BaiHu_Glow_B",
+	PViewSkinFileName = "ModelTextures/PlayerView/PV-ScarLight_S_BaiHu_Glow_B.dtx",
+	RenderStyleFileName = "RS/SUNGLASS.LTB",
+	
+	//Effect
+	PVEffectName = "pv_vvip_scarlight_s_baihu_glow_b_idle, pv_vvip_scarlight_s_baihu_glow_b_idle_m_start, pv_vvip_scarlight_s_baihu_glow_b_idle_m_hold, pv_vvip_scarlight_s_baihu_glow_b_reload, pv_vvip_scarlight_s_baihu_glow_b_combo, pv_vvip_scarlight_s_baihu_glow_b_spark01, pv_vvip_scarlight_s_baihu_glow_b_spark02",
+	EffectIndicatorName = " , start, , reload01, combo, spark, spark02",
+	IsLoopEffect = "1, 5, 4, 0, 0, 0, 0",
+}
+
+VVIPSkinWeaponShift_ScriptIndex_580 <- {
+	// WeaponName
+	WeaponName = "M82A1-S Born Beast(Winter)",
+	// Model, Skin
+	StandardName = "M82A1_S_BornBeast_Winter",
+	SkinFileName = "ModelTextures/WEAPONS/QV-M82A1_S_BornBeast_Winter.dtx",
+	PViewModelFileName = "Models/PlayerView/PV-M82A1_S_BornBeast_Winter",
+	PViewSkinFileName = "ModelTextures/PlayerView/PV-M82A1_S_BornBeast_Winter.dtx",
+	PViewSkinFileName2 = "ModelTextures/PlayerView/PV-M82A1_S_BornBeast_Winter_01.dtx",
+	
+	//Effect
+	PVEffectName = "pv_gun_m82a1_bornbeast_winter_smoke, pv_gun_m82a1_bornbeast_winter_idle, pv_gun_m82a1_bornbeast_winter_eye_trail, pv_gun_m82a1_bornbeast_01_pccafe, PV_bullet_v03",
+	EffectIndicatorName = "smoke01, , , begin/end, bullet",
+	IsLoopEffect = "0, 1, 1, 2, 0",
+}
+
+VVIPSkinWeaponShift_ScriptIndex_81 <- {
+	// WeaponName
+	WeaponName = "AK-47 VIP Inferno(GuanYu)",
+	// Model, Skin
+	StandardName = "AK47-Beast_GuanYu",
+	SkinFileName = "ModelTextures/Weapons/QV_AK47-Beast_GuanYu.dtx",
+	PViewSkinFileName = "ModelTextures/PlayerView/PV-AK47-Beast_GuanYu.dtx",
+}
+
+VVIPSkinWeaponShift_ScriptIndex_474 <- {
+	// WeaponName
+	WeaponName = "Gatling Gun-Infernal Dragon(CAMO)",
+	// Model, Skin
+	StandardName = "GatlingGun_InfernalDragon_CAMO",
+	SkinFileName = "ModelTextures/WEAPONS/QV-GatlingGun_InfernalDragon_CAMO.dtx",
+	PViewSkinFileName = "ModelTextures/PlayerView/PV-GatlingGun_InfernalDragon_CAMO.dtx",
+
+	// Effect
+	PVEffectName = "pv_gun_gatling_infernaldragon_camo_idle, pv_gun_gatling_infernaldragon_camo_prefire, pv_gun_gatling_infernaldragon_camo_fire, pv_gun_gatling_infernaldragon_camo_trail",
+	EffectIndicatorName = " , prefire, fire, knifeattack",
+	IsLoopEffect = "1, 0, 0, 0",
+}
+
+VVIPSkinWeaponShift_ScriptIndex_840 <- {
+	// WeaponName
+	WeaponName = "Gatling Gun-Infernal Dragon(Woman Day)",
+	// Model, Skin
+	StandardName = "GatlingGun_InfernalDragon_LWD",
+	SkinFileName = "ModelTextures/WEAPONS/QV-GatlingGun_InfernalDragon_LWD.dtx",
+	PViewModelFileName = "Models/PlayerView/PV-GatlingGun_InfernalDragon_JG",
+	PViewSkinFileName = "ModelTextures/PlayerView/PV-GatlingGun_InfernalDragon_LWD.dtx",
+
+	// Effect
+	PVEffectName = "pv_gun_gatling_infernaldragon_lwd_idle, pv_gun_gatling_infernaldragon_lwd_prefire, pv_gun_gatling_infernaldragon_lwd_fire, pv_gun_gatling_infernaldragon_lwd_trail",
+	EffectIndicatorName = " , prefire, fire, knifeattack",
+	IsLoopEffect = "1, 0, 0, 0",
+	}
+
+VVIPSkinWeaponShift_ScriptIndex_841 <- {
+	// WeaponName
+	WeaponName = "AWM-Red Frame Hawk(HLW26)",
+	// Model, Skin
+	StandardName = "AWM_RedFrameHawk_HLW26",
+	ModelFileName = "Models/WEAPONS/QV-AWM_RedFrameHawk_HLW26.ltb",
+	SkinFileName = "ModelTextures/WEAPONS/QV-AWM_RedFrameHawk_HLW26.dtx",
+	PViewModelFileName = "Models/PlayerView/PV-AWM_RedFrameHawk_HLW26",
+	PViewSkinFileName = "ModelTextures/PlayerView/PV-AWM_RedFrameHawk_HLW26.dtx",
+	PViewSkinFileName2 = "ModelTextures/PlayerView/PV-AWM_RedFrameHawk_HLW26_01.dtx",
+	PreViewModelFileName = "Models/Weapons/QV-AWM_RedFrameHawk_HLW26_preview.ltb",
+
+	// Effect
+	PVEffectName = "pv_gun_awm_redframehawk_hlw26_idle, pv_vvip_awm_redframe_hlw26_reload",
+	EffectIndicatorName = " , reload",
+	IsLoopEffect = "1, 0",
+	}
+
+VVIPSkinWeaponShift_ScriptIndex_842 <- {
+	// WeaponName
+	WeaponName = "AWM-Red Frame Hawk(HLW26)",
+	// Model, Skin
+	StandardName = "AWM_RedFrameHawk_HLW26",
+	ModelFileName = "Models/WEAPONS/QV-AWM_RedFrameHawk_HLW26.ltb",
+	SkinFileName = "ModelTextures/WEAPONS/QV-AWM_RedFrameHawk_HLW26.dtx",
+	PViewModelFileName = "Models/PlayerView/PV-AWM_RedFrameHawk_HLW26",
+	PViewSkinFileName = "ModelTextures/PlayerView/PV-AWM_RedFrameHawk_HLW26.dtx",
+	PViewSkinFileName2 = "ModelTextures/PlayerView/PV-AWM_RedFrameHawk_HLW26_01.dtx",
+
+	// Effect
+	PVEffectName = "pv_gun_awm_redframehawk_hlw26_idle, pv_vvip_awm_redframe_hlw26_reload",
+	EffectIndicatorName = " , reload",
+	IsLoopEffect = "1, 0",
+	}
+
+VVIPSkinWeaponShift_ScriptIndex_843 <- {
+	// WeaponName
+	WeaponName = "AWM-Red Frame Hawk(HLW26)",
+	// Model, Skin
+	StandardName = "AWM_RedFrameHawk_HLW26",
+	ModelFileName = "Models/WEAPONS/QV-AWM_RedFrameHawk_HLW26.ltb",
+	SkinFileName = "ModelTextures/WEAPONS/QV-AWM_RedFrameHawk_HLW26.dtx",
+	PViewModelFileName = "Models/PlayerView/PV-AWM_RedFrameHawk_HLW26",
+	PViewSkinFileName = "ModelTextures/PlayerView/PV-AWM_RedFrameHawk_HLW26.dtx",
+	PViewSkinFileName2 = "ModelTextures/PlayerView/PV-AWM_RedFrameHawk_HLW26_01.dtx",
+
+	// Effect
+	PVEffectName = "pv_gun_awm_redframehawk_hlw26_idle, pv_vvip_awm_redframe_hlw26_reload",
+	EffectIndicatorName = " , reload",
+	IsLoopEffect = "1, 0",
+	}
+
+VVIPSkinWeaponShift_ScriptIndex_844 <- {
+	// WeaponName
+	WeaponName = "Desert Eagle-Born Beast(HLW26)",
+	// Model, Skin
+	StandardName = "DesertEagle_BornBeast_HLW26",
+	SkinFileName = "ModelTextures/WEAPONS/QV-DesertEagle_BornBeast_HLW26.dtx",
+	SkinFileName2 = "ModelTextures/WEAPONS/QV-Knife_BornBeast_HLW26.dtx",
+	PViewModelFileName = "Models/PlayerView/PV-DesertEagle_BornBeast_HLW26",
+	PViewSkinFileName = "ModelTextures/PlayerView/PV-DesertEagle_BornBeast_HLW26.dtx",
+	PViewSkinFileName2 = "ModelTextures/PlayerView/PV-Knife_BornBeast_HLW26.dtx",
+
+	// Effect
+	PVEffectName = "pv_gun_de_bornbeast_hlw26_trail_01, pv_gun_de_bornbeast_trail_02_foliage, pv_de_bornbeast_hlw26_reload, pv_gun_de_bornbeast_hlw26_idle",
+	EffectIndicatorName = "trail01, trail02, ejection, ",
+	IsLoopEffect = "0, 0, 0, 1",
+	}
+
+VVIPSkinWeaponShift_ScriptIndex_845 <- {
+	// WeaponName
+	WeaponName = "AWM-Red Frame Hawk(Blue Honor)",
+	// Model, Skin
+	StandardName = "AWM_RedFrameHawk_CNCF_NM",
+	SkinFileName = "ModelTextures/WEAPONS/QV-AWM_RedFrameHawk_CNCF_NM.dtx",
+	PViewModelFileName = "Models/PlayerView/PV-AWM_RedFrameHawk_CNCF",
+	PViewSkinFileName = "ModelTextures/PlayerView/PV-AWM_RedFrameHawk_CNCF_NM.dtx",
+	PViewSkinFileName2 = "ModelTextures/PlayerView/PV-AWM_RedFrameHawk_CNCF_NM_01.dtx",
+
+	// Effect
+	PVEffectName = "pv_vvip_awm_redframehawk_cncf_idle, pv_vvip_awm_redframehawk_reload",
+	EffectIndicatorName = " , reload",
+	IsLoopEffect = "1, 0",
+	}
+
+VVIPSkinWeaponShift_ScriptIndex_846 <- {
+	// WeaponName
+	WeaponName = "AWM-Red Frame Hawk(Blue Honor)",
+	// Model, Skin
+	StandardName = "AWM_RedFrameHawk_CNCF_NM",
+	SkinFileName = "ModelTextures/WEAPONS/QV-AWM_RedFrameHawk_CNCF_NM.dtx",
+	PViewModelFileName = "Models/PlayerView/PV-AWM_RedFrameHawk_CNCF",
+	PViewSkinFileName = "ModelTextures/PlayerView/PV-AWM_RedFrameHawk_CNCF_NM.dtx",
+	PViewSkinFileName2 = "ModelTextures/PlayerView/PV-AWM_RedFrameHawk_CNCF_NM_01.dtx",
+
+	// Effect
+	PVEffectName = "pv_vvip_awm_redframehawk_cncf_idle, pv_vvip_awm_redframehawk_reload",
+	EffectIndicatorName = " , reload",
+	IsLoopEffect = "1, 0",
+	}
+
+VVIPSkinWeaponShift_ScriptIndex_847 <- {
+	// WeaponName
+	WeaponName = "AWM-Red Frame Hawk(Blue Honor)",
+	// Model, Skin
+	StandardName = "AWM_RedFrameHawk_CNCF_NM",
+	SkinFileName = "ModelTextures/WEAPONS/QV-AWM_RedFrameHawk_CNCF_NM.dtx",
+	PViewModelFileName = "Models/PlayerView/PV-AWM_RedFrameHawk_CNCF",
+	PViewSkinFileName = "ModelTextures/PlayerView/PV-AWM_RedFrameHawk_CNCF_NM.dtx",
+	PViewSkinFileName2 = "ModelTextures/PlayerView/PV-AWM_RedFrameHawk_CNCF_NM_01.dtx",
+
+	// Effect
+	PVEffectName = "pv_vvip_awm_redframehawk_cncf_idle, pv_vvip_awm_redframehawk_reload",
+	EffectIndicatorName = " , reload",
+	IsLoopEffect = "1, 0",
+	}
+
+VVIPSkinWeaponShift_ScriptIndex_548 <- {
+	// WeaponName
+	WeaponName = "QBZ-03-Jewelry(CF Stars)",
+	// Model, Skin
+	StandardName = "QBZ03_Jewelry_CFPassS9",
+	SkinFileName = "ModelTextures/WEAPONS/QV-QBZ03_Jewelry_CFPassS9.dtx",
+	SkinFileName2 = "ModelTextures/WEAPONS/QV-QBZ03_Jewelry01_CFPassS9.dtx",
+	PViewModelFileName = "Models/PlayerView/PV-QBZ03_Jewelry_CFPassS9",
+	PViewSkinFileName = "ModelTextures/PlayerView/PV-QBZ03_Jewelry_CFPassS9.dtx",
+	PViewSkinFileName2 = "ModelTextures/PlayerView/PV-QBZ03_Jewelry01_CFPassS9.dtx",
+
+	// Effect
+	PVEffectName = "pv_gun_qbz03_jewelry_cfpasss9_idle, pv_gun_qbz03_jewelry_cfpasss9_reload",
+	EffectIndicatorName = " , reload",
+	IsLoopEffect = "1, 0",
+}
+
+VVIPSkinWeaponShift_ScriptIndex_549 <- {
+	// WeaponName
+	WeaponName = "M200 CheyTac-Dominator(CF Stars)",
+	// Model, Skin
+	StandardName = "M200Cheytac_Dominator_CFPassS9",
+	SkinFileName = "ModelTextures/WEAPONS/QV-M200Cheytac_Dominator_CFPassS9.dtx",
+	PViewModelFileName = "Models/PlayerView/PV-M200Cheytac_Dominator_CFPassS9",
+	PViewSkinFileName = "ModelTextures/PlayerView/PV-M200Cheytac_Dominator_CFPassS9.dtx",
+	PViewSkinFileName2 = "ModelTextures/PlayerView/PV-M200Cheytac_Dominator_CFPassS9_01.dtx",
+
+	// Effect
+	PVEffectName = "pv_vvip_m200cheytac_dominator_cfpas9, pv_vvip_m200cheytac_dominator_cfpas9_select, pv_vvip_m200cheytac_dominator_cfpas9_rd",
+	EffectIndicatorName = "begin/end, select/selectend, reload",
+	IsLoopEffect = "2, 3, 0",
+}
+
+VVIPSkinWeaponShift_ScriptIndex_550 <- {
+	// WeaponName
+	WeaponName = "M200 CheyTac-Dominator(CF Stars)",
+	// Model, Skin
+	StandardName = "M200Cheytac_Dominator_CFPassS9",
+	SkinFileName = "ModelTextures/WEAPONS/QV-M200Cheytac_Dominator_CFPassS9.dtx",
+	PViewModelFileName = "Models/PlayerView/PV-M200Cheytac_Dominator_nano_CFPassS9",
+	PViewSkinFileName = "ModelTextures/PlayerView/PV-M200Cheytac_Dominator_CFPassS9.dtx",
+	PViewSkinFileName2 = "ModelTextures/PlayerView/PV-M200Cheytac_Dominator_CFPassS9_01.dtx",
+
+	// Effect
+	PVEffectName = "pv_vvip_m200cheytac_dominator_cfpas9_nano, pv_vvip_m200cheytac_dominator_cfpas9_n_select, pv_vvip_m200cheytac_dominator_cfpas9_n_rd, pv_vvip_m200cheytac_dominator_cfpas9_buff",
+	EffectIndicatorName = "begin/end, select/selectend, reload, ",
+	IsLoopEffect = "2, 3, 0, 4",
+}
+
+VVIPSkinWeaponShift_ScriptIndex_923 <- {
+	// WeaponName
+	WeaponName = "M200Cheytac_Dominator(XMAS 2026)",
+	// Model, Skin
+	StandardName = "M200Cheytac_Dominator_Xmas26",
+	ModelFileName = "Models/Weapons/QV-M200Cheytac_Dominator_Xmas26_M.ltb",
+	WModelFileName = "Models/Weapons/QV-M200Cheytac_Dominator_Xmas26_F.ltb",
+	SkinFileName = "ModelTextures/WEAPONS/QV-M200Cheytac_Dominator_Xmas26.dtx",
+	PreViewModelFileName = "Models/Weapons/QV-M200Cheytac_Dominator_Xmas26_preview.ltb",
+	PViewModelFileName = "Models/PlayerView/PV-M200Cheytac_Dominator_Xmas26",
+	PViewSkinFileName = "ModelTextures/PlayerView/PV-M200Cheytac_Dominator_Xmas26.dtx",
+	PViewSkinFileName2 = "ModelTextures/PlayerView/PV-M200Cheytac_Dominator_Xmas26_01.dtx",
+
+	// Effect
+	PVEffectName = "pv_gun_m200cheytac_dominator_xmas26_idle, pv_gun_m200cheytac_dominator_xmas26_begin, pv_gun_m200cheytac_dominator_xmas26_select, pv_gun_m200cheytac_dominator_xmas26_rd",
+	EffectIndicatorName = " , begin/end, select/selectend, reload",
+	IsLoopEffect = "1, 2, 3, 0",
+}
+
+VVIPSkinWeaponShift_ScriptIndex_924 <- {
+	// WeaponName
+	WeaponName = "M200Cheytac_Dominator(XMAS 2026)",
+	// Model, Skin
+	StandardName = "M200Cheytac_Dominator_Xmas26",
+	ModelFileName = "Models/Weapons/QV-M200Cheytac_Dominator_Xmas26_M.ltb",
+	WModelFileName = "Models/Weapons/QV-M200Cheytac_Dominator_Xmas26_F.ltb",
+	SkinFileName = "ModelTextures/WEAPONS/QV-M200Cheytac_Dominator_Xmas26.dtx",
+	PreViewModelFileName = "Models/Weapons/QV-M200Cheytac_Dominator_Xmas26_preview.ltb",
+	PViewModelFileName = "Models/PlayerView/PV-M200Cheytac_Dominator_nano_Xmas26",
+	PViewSkinFileName = "ModelTextures/PlayerView/PV-M200Cheytac_Dominator_Xmas26.dtx",
+	PViewSkinFileName2 = "ModelTextures/PlayerView/PV-M200Cheytac_Dominator_Xmas26_01.dtx",
+
+	// Effect
+	PVEffectName = "pv_gun_m200cheytac_dominator_xmas26_idle, pv_gun_m200cheytac_dominator_xmas26_begin_nano, pv_gun_m200cheytac_dominator_xmas26_select, pv_gun_m200cheytac_dominator_xmas26_rd, pv_gun_m200cheytac_dominator_xmas26_buff_nano",
+	EffectIndicatorName = " , begin/end, select/selectend, reload, ",
+	IsLoopEffect = "1, 2, 3, 0, 4",
+}
+ 

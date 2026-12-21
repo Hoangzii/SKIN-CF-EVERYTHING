@@ -29,6 +29,32 @@ for (const f of fs.readdirSync(DIR).sort((a, b) => (/_[A-Z]{2}\d+\./i.test(b) - 
     if (!o[reg]) { o[reg] = w[1].trim(); cnt[reg]++ }
   }
 }
-fs.writeFileSync(OUT, '// Tên skin theo VVIPSkinWeaponShift.nut từng khu vực\nwindow.VVIP_NAME=' + JSON.stringify(names) + ';');
+// ---- dự phòng: Skin Mark / skin không có trong .nut -> tên _SHORT_NAME trong ITEMCFT WORLD/ItemXX.csv theo mã _NAME (món _ITEM_TYPE = W) ----
+// (vd PartyDoggy_QBZ03_SKIN -> QBZ03-嘉年华柯基). Lưu gọn: mã -> [CN, VN, BR, WE, PH]
+const RG = ['CN', 'VN', 'BR', 'WE', 'PH'], items = {}, icnt = {};
+const IDIR = path.join(__dirname, 'ITEMCFT WORLD');
+const csvRows = t => { const rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < t.length; i++) { const c = t[i];
+    if (q) { if (c === '"') { if (t[i + 1] === '"') { f += '"'; i++ } else q = false } else f += c }
+    else if (c === '"') q = true; else if (c === ',') { row.push(f); f = '' } else if (c === '\n') { row.push(f.replace(/\r$/, '')); rows.push(row); row = []; f = '' } else f += c }
+  if (f || row.length) { row.push(f); rows.push(row) } return rows };
+const cl = s => String(s || '').replace(/^\s*\[[^\]]*\]\s*/, '').replace(/\s+/g, ' ').trim();
+if (fs.existsSync(IDIR)) for (const f of fs.readdirSync(IDIR)) {
+  const m = f.match(/^Item(CN|VN|BR|WE|PH)\.csv$/i); if (!m) continue;
+  const ri = RG.indexOf(m[1].toUpperCase()), rows = csvRows(fs.readFileSync(path.join(IDIR, f), 'utf8').replace(/^\uFEFF/, ''));
+  const h = rows[0].map(x => x.trim()), I = {}; h.forEach((k, i) => I[k] = i);
+  if (!('_NAME' in I) || !('_SHORT_NAME' in I) || !('_ITEM_TYPE' in I)) continue;
+  icnt[RG[ri]] = 0;
+  for (let r = 1; r < rows.length; r++) { const v = rows[r];
+    if (!v || (v[I._ITEM_TYPE] || '').trim() !== 'W') continue;
+    const cd = cl(v[I._NAME]).replace(/\s*\d+\s*(days?|ngày|dias?)$/i, '').trim(), sn = cl(v[I._SHORT_NAME]);
+    if (!/_/.test(cd) || !/^[\w\- ]+$/.test(cd) || !sn || sn === '-') continue;
+    const k = cd.toLowerCase(), a = items[k] || (items[k] = []);
+    if (!a[ri]) { a[ri] = sn; icnt[RG[ri]]++ }
+  }
+}
+for (const k in items) { const a = items[k]; for (let i = 0; i < 5; i++) if (a[i] == null) a[i] = 0; while (a.length && !a[a.length - 1]) a.pop() }
+fs.writeFileSync(OUT, '// Tên skin theo VVIPSkinWeaponShift.nut từng khu vực (VVIP_NAME); dự phòng theo ItemXX.csv (VVIP_ITEM: mã -> [CN,VN,BR,WE,PH])\nwindow.VVIP_NAME=' + JSON.stringify(names) + ';\nwindow.VVIP_ITEM=' + JSON.stringify(items) + ';');
+console.log('vvipname: ItemXX.csv ' + Object.entries(icnt).map(([r, n]) => r + ' ' + n).join(', '));
 console.log('vvipname: ' + Object.entries(cnt).map(([r, n]) => r + ' ' + n).join(', ') + ' -> skin/vvipname.js (' + Object.keys(names).length + ' mã)');
 })();

@@ -418,6 +418,8 @@ function build(headers,items){
     const name=ph.removed?(ph.text||raw):raw;
     REGIONS.push({idx:i,name,closed:ph.removed||CFG.CLOSED_REGIONS.some(w=>w.toLowerCase()===name.trim().toLowerCase())});
   }
+  /* Sheet đã bỏ các cột khu vực -> vẫn tạo đủ 5 khu vực để điền tên từ file .nut (VVIPSkinWeaponShift_WORLD) */
+  CFG.POPUP_REGIONS.forEach(n=>{if(!REGIONS.some(g=>g.name.trim().toLowerCase()===n.toLowerCase()))REGIONS.push({idx:-1,name:n,closed:false})});
   ROWS=items.filter(({r})=>r[C.name]||r[C.image]).map(({r,tab},i)=>{
     const imgs=toks(r[C.image]);
     const regs=REGIONS.map(g=>parseReg(r[g.idx],r[C.name]));
@@ -434,11 +436,16 @@ function build(headers,items){
    khu vực nào file .nut không có mã => giữ tên trong Google Sheet */
 const NUT_REG={china:'CN',vietnam:'VN',brazil:'BR',west:'WE',philippines:'PH'};
 function nutNames(){
-  const V=window.VVIP_NAME;if(!V)return;
+  const V=window.VVIP_NAME||{},VI=window.VVIP_ITEM||{},RI={CN:0,VN:1,BR:2,WE:3,PH:4};
+  /* mã ở Sheet và trong .nut đôi khi khác dấu _ / - (vd AK47_Beast_Pinbo ↔ AK47-Beast_Pinbo): so thêm bản bỏ _ - và khoảng trắng */
+  const nz=k=>k.replace(/[\s_\-]/g,''),VN={},VIN={};for(const k in V)if(!(nz(k) in VN))VN[nz(k)]=V[k];for(const k in VI)if(!(nz(k) in VIN))VIN[nz(k)]=VI[k];
   for(const r of ROWS){
     const ks=r.imgs.map(c=>String(c).replace(/^.*?BUYWEAPON_INFO_/i,'').replace(/\.(png|jpe?g|webp)$/i,'').trim().toLowerCase());
     REGIONS.forEach((g,i)=>{const rc=NUT_REG[String(g.name).trim().toLowerCase()];if(!rc)return;
-      for(const k of ks){const n=V[k]&&V[k][rc];if(n){r.reg[i]=n;r.disp[i]=n;r.rm[i]=false;if(r.segs)r.segs[i]=null;r.nut=1;break}}});
+      const put=n=>{r.reg[i]=n;r.disp[i]=n;r.rm[i]=false;if(r.segs)r.segs[i]=null};
+      for(const k of ks){const e=V[k]||VN[nz(k)],n=e&&e[rc];if(n){put(n);r.nut=1;return}}
+      /* không có trong .nut (vd Skin Mark: PartyDoggy_QBZ03_SKIN) -> _SHORT_NAME trong ItemXX.csv cùng mã */
+      for(const k of ks){const a=VI[k]||VIN[nz(k)],n=a&&a[RI[rc]];if(n){put(n);r.nut=2;return}}});
   }
 }
 
