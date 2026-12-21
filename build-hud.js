@@ -114,18 +114,21 @@ function run(page) {
   if (!dirs.length) { console.log('[' + page + '] Không có thư mục AMMOICON_* -> giữ nguyên ICON cũ'); return }   // trên Cloudflare không có DTX: không ghi đè index.js
   if (!fs.existsSync(OUT)) fs.mkdirSync(OUT, { recursive: true });
   let made = 0, skip = 0, bad = 0;
+  const SIGF = path.join(OUT, '.src.json'), NSIG = {};let SIG = {};try { SIG = JSON.parse(fs.readFileSync(SIGF, 'utf8')) } catch (e) {}
   const idx = {}, safe = s => s.replace(/[^\w.\-]+/g, '_');
   for (const [k, p] of Object.entries(pick)) {
     if (!p.line) continue;   // không có nét LINE => bỏ
     const name = safe(p.code) + '.png', out = path.join(OUT, name);
     idx[k] = name;
-    const src = [p.bg, p.line, __filename].filter(Boolean).map(f => fs.statSync(f).mtimeMs);
-    if (fs.existsSync(out) && fs.statSync(out).mtimeMs >= Math.max(...src)) { skip++; continue }
+    // "dấu vân tay" của file nguồn (đường dẫn + dung lượng + ngày sửa): thay file DTX khác (kể cả file chép vào có ngày cũ hơn) -> tạo lại
+    const sig = [p.bg, p.line, __filename].filter(Boolean).map(f => { const st = fs.statSync(f); return path.basename(f) + ':' + st.size + ':' + Math.round(st.mtimeMs) }).join('|');
+    if (fs.existsSync(out) && SIG[name] === sig) { NSIG[name] = sig; skip++; continue }
+    NSIG[name] = sig;
     try {
       // icon HUD góc dưới-phải trong game = _BG (thân súng tô tối) + _LINE (nét trắng + viền) chồng lên; thiếu _BG thì chỉ _LINE
       const bg = p.bg ? parseDTX(fs.readFileSync(p.bg)) : null, ln = parseDTX(fs.readFileSync(p.line));
       fs.writeFileSync(out, png(trim(bg ? compose(bg, ln) : ln))); made++;
-    } catch (e) { bad++; delete idx[k]; console.log('Lỗi ' + p.code + ': ' + e.message) }
+    } catch (e) { bad++; delete idx[k]; delete NSIG[name]; console.log('Lỗi ' + p.code + ': ' + e.message) }
   }
   for (const [k, p] of Object.entries(pick)) if (p.alias && idx[p.alias] && !idx[k]) idx[k] = idx[p.alias];   // AK47_RedRifleBeast -> icon _FL
   // Gắn tay: mã gốc (skin) -> dùng icon của mã khác. Thêm dòng mới theo mẫu: 'ma_goc': 'ma_icon'
@@ -137,6 +140,7 @@ function run(page) {
   for (const [k, v] of Object.entries(ALIAS)) if (idx[v] && !idx[k]) idx[k] = idx[v];
   for (const k of Object.keys(idx)) { const k2 = k.replace(/-/g, ''); if (!idx[k2]) idx[k2] = idx[k] }   // 9A-91 -> cũng tra được bằng 9a91
   fs.writeFileSync(path.join(OUT, 'index.js'), 'window.HUD_ICON=' + JSON.stringify(idx) + ';');
+  fs.writeFileSync(SIGF, JSON.stringify(NSIG));
     console.log('[' + page + '] Thư mục: ' + dirs.join(', '));
   console.log('Icon HUD: tạo mới ' + made + ', giữ nguyên ' + skip + ', lỗi ' + bad + ' -> ' + page + '/HUD/ICON (' + Object.keys(idx).length + ' mã)');
 }

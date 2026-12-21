@@ -26,12 +26,14 @@ for (const f of fs.readdirSync(DIR).sort((a, b) => (/_[A-Z]{2}\d+\./i.test(b) - 
     const w = b.match(/WeaponName\s*=\s*"([^"]*)"/), s = b.match(/StandardName\s*=\s*"([^"]*)"/);
     if (!w || !s) continue;
     const k = s[1].toLowerCase(), o = names[k] || (names[k] = {});
-    if (!o[reg]) { o[reg] = w[1].trim(); cnt[reg]++ }
+    // tên giữ chỗ chưa dịch (vd "M82A1_IronShark_NY27(Global Skin)", "9A91_WildEagle (Mtr)") -> bỏ, để lấy tên skin trong ItemXX.csv
+    const wn = w[1].trim(); if (/_/.test(wn.split(/[\s(\[]/)[0])) continue;
+    if (!o[reg]) { o[reg] = wn; cnt[reg]++ }
   }
 }
 // ---- dự phòng: Skin Mark / skin không có trong .nut -> tên _SHORT_NAME trong ITEMCFT WORLD/ItemXX.csv theo mã _NAME (món _ITEM_TYPE = W) ----
 // (vd PartyDoggy_QBZ03_SKIN -> QBZ03-嘉年华柯基). Lưu gọn: mã -> [CN, VN, BR, WE, PH]
-const RG = ['CN', 'VN', 'BR', 'WE', 'PH'], items = {}, icnt = {};
+const RG = ['CN', 'VN', 'BR', 'WE', 'PH'], items = {}, icnt = {}, raw = {}, SKIN = new Set();
 const IDIR = path.join(__dirname, 'ITEMCFT WORLD');
 const csvRows = t => { const rows = []; let row = [], f = '', q = false;
   for (let i = 0; i < t.length; i++) { const c = t[i];
@@ -45,14 +47,28 @@ if (fs.existsSync(IDIR)) for (const f of fs.readdirSync(IDIR)) {
   const h = rows[0].map(x => x.trim()), I = {}; h.forEach((k, i) => I[k] = i);
   if (!('_NAME' in I) || !('_SHORT_NAME' in I) || !('_ITEM_TYPE' in I)) continue;
   icnt[RG[ri]] = 0;
-  for (let r = 1; r < rows.length; r++) { const v = rows[r];
-    if (!v || (v[I._ITEM_TYPE] || '').trim() !== 'W') continue;
-    const cd = cl(v[I._NAME]).replace(/\s*\d+\s*(days?|ngày|dias?)$/i, '').trim(), sn = cl(v[I._SHORT_NAME]);
-    if (!/_/.test(cd) || !/^[\w\- ]+$/.test(cd) || !sn || sn === '-') continue;
-    const k = cd.toLowerCase(), a = items[k] || (items[k] = []);
-    if (!a[ri]) { a[ri] = sn; icnt[RG[ri]]++ }
+  for (let r = 1; r < rows.length; r++) { const v = rows[r]; if (!v) continue;
+    const ty = (v[I._ITEM_TYPE] || '').trim(), f4 = I._FUNCTION4 != null ? (v[I._FUNCTION4] || '').trim() : '';
+    let cd = cl(v[I._NAME]).replace(/\s*\d+\s*(days?|ngày|dias?)$/i, '').replace(/\s*\[[^\]]*\]\s*$/, '').trim();
+    const sk = f4 === '148'; if (sk) cd = cd.replace(/\s+skin$/i, '').trim();   // "M4A1_S_Jewelry_Pink2 Skin", "AWM_..._HLW26[SKIN]"
+    if (!/_/.test(cd) || !/^[\w\- ]+$/.test(cd)) continue;
+    const k = cd.toLowerCase(), sn = cl(v[I._SHORT_NAME]);
+    if (sk) SKIN.add(k);
+    if (ty !== 'W' && !sk) continue;
+    const e = raw[k] || (raw[k] = []), x = e[ri] || (e[ri] = { w: '', f: '', sk: false });
+    if (sk) x.sk = true;
+    if (sn && sn !== '-') { if (sk && !x.s) x.s = sn; if (ty === 'W' && !sk && !x.w) x.w = sn; else if (ty !== 'W' && !x.f) x.f = sn }
   }
 }
+/* Mỗi khu vực: mã nào ở nơi khác là skin (148) mà khu vực này chỉ có dạng súng thường W -> khu vực này KHÔNG phải skin, bỏ
+   (vd PH: AWM_RedFrameHawk_HLW26 là súng riêng; BR: M4A1_S_Jewelry_Pink2 là súng riêng). Mã không phải skin ở đâu cả
+   (Skin Mark kiểu Phoenix không có bản [SKIN], Classic Beast) vẫn lấy tên W. Tên: ưu tiên tên món W, không có thì tên món skin bỏ chữ "Skin"/"皮肤". */
+const unSkin = s => s.replace(/\s*\[?(皮肤|Skin)\]?\s*$/i, '').replace(/^Skin\s+/i, '').trim();
+for (const k in raw) { const e = raw[k], isSkin = SKIN.has(k); for (let ri = 0; ri < 5; ri++) { const x = e[ri]; if (!x) continue;
+  if (isSkin && !x.sk) continue;
+  // skin (có món 148): lấy tên của chính món skin đó (_ItemIndexInBute = súng gốc), KHÔNG lấy tên súng riêng cùng mã (vd M82A1_IronShark_NY27 vừa là súng vừa là skin);
+  // Skin Mark (không có món 148 ở đâu): giữ tên món W như cũ
+  const n = isSkin ? unSkin(x.s || '') || x.w : x.w || unSkin(x.f); if (!n) continue; const a = items[k] || (items[k] = []); a[ri] = n; icnt[RG[ri]]++ } }
 for (const k in items) { const a = items[k]; for (let i = 0; i < 5; i++) if (a[i] == null) a[i] = 0; while (a.length && !a[a.length - 1]) a.pop() }
 fs.writeFileSync(OUT, '// Tên skin theo VVIPSkinWeaponShift.nut từng khu vực (VVIP_NAME); dự phòng theo ItemXX.csv (VVIP_ITEM: mã -> [CN,VN,BR,WE,PH])\nwindow.VVIP_NAME=' + JSON.stringify(names) + ';\nwindow.VVIP_ITEM=' + JSON.stringify(items) + ';');
 console.log('vvipname: ItemXX.csv ' + Object.entries(icnt).map(([r, n]) => r + ' ' + n).join(', '));
