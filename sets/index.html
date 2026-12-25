@@ -238,6 +238,7 @@ const CONFIG = {
   IMG_PREFIX: 'BUYWEAPON_INFO',
   BADGE_DIR: 'img/badges/',                                  // file tag_<tên>.PNG
   SINGLE_IMAGE_BASE: ['AK47-Scope'],   // cột E (gốc vũ khí) thuộc danh sách: từ 2 mã trở lên => hình đầu, không nút
+  SPLIT_REGION_SETS: ['10th Anniversary'],   // set thuộc danh sách: thẻ nhiều mã có nhãn khu vực KHÔNG gộp, mỗi mã vào nút khu vực của set
   SINGLE_IMAGE: ['Knife-Hunting', 'Knife-Hunting Blade', 'M14 EBR-QT', 'Barrett M82A1-Red Dragon', 'Barrett M82A1-Royal Dragon'],   // tên cột A hoặc mã: chỉ hiện hình mã đầu tiên, không có nút (giống trang Weapon)
   BADGE_POPUP_ONLY: ['slug'],                                // thẻ chỉ hiện trong popup chi tiết
   BADGE_ALIAS: { slug: 'slugammo14' },                       // ghi "Slug" ở cột BADGES => tag_slugammo14.png (giống trang Weapon)
@@ -251,6 +252,7 @@ const CONFIG = {
   // Chữ trên nút biến thể = COPY NGUYÊN từ CFG.VARIANT_RULES của weapon/index.html (khi trang Weapon đổi luật thì dán lại đoạn này).
   // Luật có merge:true: các DÒNG khác nhau trong Sheet (mã chỉ khác nhau ở đoạn tên) được gộp thành 1 thẻ có nhiều nút, như trang Weapon.
   VARIANT_RULES: [
+    { match:'wcg20', tokens:['wcg2011','wcg2012','wcg201314'], labels:['2011','2012','2013/2014'] },   // AK47-WCG
     { match:'ThrowingAxe', tokens:['','ThrowingAxe'], labels:['Normal','Throwing'] },   // rìu có bản ném, vd BCAxe_Beast + ThrowingAxe_Beast
     { match:'USPMatch', tokens:['','USPMatch_S_'], labels:['Default','Silencer'] },   // USP Match có bản _S_ (giảm thanh), vd USPMatch_BornBeast + USPMatch_S_BornBeast
     { match:'_Slug', tokens:['','_BuckShot','_Slug'], labels:['Normal','Normal','Slug'] },   // shotgun có 2 mã: mã kết thúc _Slug = Slug, mã còn lại = Normal
@@ -971,8 +973,15 @@ function toVars(m){
     m.vi = Math.max(0, ms.findIndex(x => normCode(x.w.codes[0]) === mk));
   } else {
     const codes = m.codes && m.codes.length ? m.codes : (m.code ? [m.code] : []);
-    if (w && codes.length > 1 && ((CONFIG.SINGLE_IMAGE_BASE || []).some(n => norm(n).trim() === norm(w.base || '').trim()) || (CONFIG.SINGLE_IMAGE || []).some(n => [norm(w.name).trim(), ...codes.map(c => normCode(c))].includes(norm(n).trim())))){ m.vars = [{w, code: codes[0], label: ''}]; m.vi = 0; return m; }   // SINGLE_IMAGE: hình mã đầu, không nút
-    const labels = codes.length > 1 ? variantLabels(codes, w.name) : [''];
+    if (w && !w.wsLab && codes.length > 1 && ((CONFIG.SINGLE_IMAGE_BASE || []).some(n => norm(n).trim() === norm(w.base || '').trim()) || (CONFIG.SINGLE_IMAGE || []).some(n => [norm(w.name).trim(), ...codes.map(c => normCode(c))].includes(norm(n).trim())))){ m.vars = [{w, code: codes[0], label: ''}]; m.vi = 0; return m; }   // SINGLE_IMAGE: hình mã đầu, không nút
+    if (w && w.wsLab && w.wsLab.length === codes.length && new Set(w.wsLab).size < codes.length){   // nhãn trùng => 1 nút, mã đầu tiên
+      const keep = w.wsLab.map((l, k) => w.wsLab.indexOf(l) === k);
+      const cs = codes.filter((_, k) => keep[k]), ls = w.wsLab.filter((_, k) => keep[k]);
+      m.vars = cs.map((c, k) => ({w, code: c, label: cs.length > 1 ? ls[k] : ''}));
+      m.vi = Math.max(0, cs.findIndex(c => normCode(c) === mk));
+      return m;
+    }
+    const labels = codes.length > 1 ? (w && w.wsLab && w.wsLab.length === codes.length ? w.wsLab : variantLabels(codes, w.name)) : [''];   // wsLab: chữ nút lấy từ khu vực trong ô WEAPON SETS
     m.vars = codes.length ? codes.map((c, k) => ({w, code: c, label: labels[k]})) : [{w, code: null, label: ''}];
     m.vi = Math.max(0, codes.findIndex(c => normCode(c) === mk));
   }
@@ -1047,6 +1056,40 @@ function presentOf(set, region){
 }
 
 /* Đọc 1 ô WEAPON SETS: "9th Anniversary (China) (1), 9th Anniversary (World)" -> [{base, region, cover}] */
+/* 1 mục + nhiều ngoặc khu vực ở cuối, số ngoặc khu vực = số mã ở cột IMAGE:
+   "Eponym (China) (World)" + 2 mã => 1 thẻ, nút China / World trên thẻ (mã thứ k = khu vực thứ k)
+   "Halloween (2010) (CN/VN/RU) (WE/BR) (Indonesia)" + 3 mã => nút 2010 của set, thẻ có 3 nút khu vực */
+const WS_REGW = 'china vietnam brazil west philippines russia indonesia korea japan taiwan thailand world global europe na eu cn vn br we ph ru id kr jp tw th es tr sea latam'.split(' ');
+/* "Gold (Normal) [ (China), (World) ]" => "Gold (Normal) (China) (World)": ngoặc vuông = khu vực của từng mã, theo thứ tự */
+const wsBrk = c => String(c || '').replace(/\[([^\]]*)\]/g, (m, x) => ' ' + x.split(/[,;|]+/).map(y => y.trim()).filter(Boolean).join(' '));
+function parseWSn(cell, n, labels){
+  /* Ngoặc vuông: "<set> [ (nhãn 1), (nhãn 2), ... ]" — nhãn thứ k = chữ nút của mã thứ k (khu vực: China / World..., hoặc dạng: Type A / Type B...).
+     Không có <set> (chỉ "[ ... ]") => không tạo set. */
+  const bm = String(cell || '').match(/^([^\[]*)\[([^\]]*)\]\s*(\(\s*1\s*\))?\s*$/);
+  if (bm){
+    const labs = bm[2].split(/[,;|]+/).map(y => y.trim().replace(/^\(\s*|\s*\)$/g, '').trim()).filter(Boolean);
+    const pre = bm[1].trim();
+    if (!pre) return [];
+    const e = parseWS(pre)[0];
+    if (labs.length >= 2) while (labs.length < n) labs.push(labs[labs.length - 1]);   // ít nhãn hơn mã: nhãn cuối nhận các mã còn lại
+    if (e && labs.length === n && n >= 2) return [Object.assign(e, {cover: e.cover || !!bm[3], regLabels: labs})];
+  }
+  cell = wsBrk(cell);
+  const toks = String(cell || '').split(/[,;\n|]+/).map(t => t.trim()).filter(Boolean);
+  if (n >= 2 && toks.length === 1){
+    const R = (labels || []).slice(CONFIG.REGION_COL_FROM, CONFIG.REGION_COL_TO + 1).map(h => norm(String(h).replace(/[\u0335\u0336]/g, '')).trim()).filter(Boolean);
+    const isReg = x => { const a = norm(x).split(/\s*[\/,&+]\s*/).map(y => y.trim()).filter(Boolean); return a.length && a.every(y => WS_REGW.includes(y) || R.includes(y)); };
+    let t = toks[0], cover = false, m;
+    const m1 = t.match(/^(.*?)\s*\(\s*1\s*\)\s*$/); if (m1){ cover = true; t = m1[1]; }
+    const g = [];
+    while ((m = t.match(/^(.*?)\s*\(([^()]*)\)\s*$/)) && m[1].trim()){ g.unshift(m[2].trim()); t = m[1]; }
+    if (g.length >= n && g.slice(-n).every(isReg)){
+      const pre = g.slice(0, g.length - n);
+      return [{base: t.trim(), region: pre[0] || '', sub: pre[1] || '', cover, regLabels: g.slice(-n)}];
+    }
+  }
+  return parseWS(cell);
+}
 function parseWS(cell){
   return String(cell || '').split(/[,;\n|]+/).map(t => t.trim()).filter(Boolean).map(t => {
     let cover = false, region = '', sub = '';
@@ -1399,7 +1442,7 @@ async function init(){
         cls2: String(r[7] || '').trim().toUpperCase(),   // cột CLASS thứ 2: VVIP / NON-VVIP   // cột CLASS = FIGURINE
         hints: [r[2], r[3]],                           // cột C / D: gợi ý thư mục ảnh
         badges: splitBadges(r[badgeCol]),
-        sets: parseWS(r.wsets),                        // cột WEAPON SETS
+        sets: parseWSn(r.wsets, splitCodes(r[1]).filter(c => !(/\s/.test(c) && !/BUYWEAPON_INFO|BigItemIcon/i.test(c))).length, t.labels),   // cột WEAPON SETS
         regions: regionsOf(r, t.labels, (r[0] || '').trim())
       }));
     }).filter(w => w.name || w.codes.length);
@@ -1409,14 +1452,63 @@ async function init(){
     /* gom set từ cột WEAPON SETS: cùng tên gốc => 1 set; (Khu vực) => nút khu vực; (1) => ảnh đại diện */
     const byName = new Map();
     /* tự nhận: set có dòng KHÔNG ngoặc ("Yellow Crystal TC") + dòng chỉ ghi khu vực ("Yellow Crystal TC (China)") => China / World chỉ nằm trong popup (giống National League) */
-    const REGN = okTabs[0].labels.slice(CONFIG.REGION_COL_FROM, CONFIG.REGION_COL_TO + 1).map(h => norm(String(h).replace(/[\u0335\u0336]/g, '')).trim()).filter(Boolean).concat(['world']);
-    const isRegName = t => { const a = norm(t).split(/\s*[\/,&+]\s*/).map(x => x.trim()).filter(Boolean); return a.length && a.every(x => REGN.includes(x)); };
+    const REGN = okTabs[0].labels.slice(CONFIG.REGION_COL_FROM, CONFIG.REGION_COL_TO + 1).map(h => norm(String(h).replace(/[\u0335\u0336]/g, '')).trim()).filter(Boolean).concat(['world','global','cn','vn','br','we','ph','ru','id','na','eu','jp','kr','tw','th','sea','latam','es','my','in','tr','ir']);   // + chữ viết tắt khu vực (CN/VN/RU, WE/BR...)
+    const REG_ABBR = ['cn','vn','br','we','ph','ru','id','kr','jp','tw','th','na','eu','es','tr','global','sea'];   // viết tắt khu vực: CN/VN/RU, WE/BR...
+    const isRegName = t => { const a = norm(t).split(/\s*[\/,&+]\s*/).map(x => x.trim()).filter(Boolean); return a.length && a.every(x => REGN.includes(x) || REG_ABBR.includes(x)); };
     const autoSwap = new Set(), hasPlain = new Set(), hasReg = new Set();
-    WEAPONS.forEach(w => w.sets.forEach(e => { const k = norm(e.base).trim(); if (!e.region) hasPlain.add(k); else if (!e.sub && isRegName(e.region)) hasReg.add(k); }));
+    /* (1) SPLIT_REGION_SETS (vd 10th Anniversary): dòng nhiều mã có nhãn khu vực => KHÔNG gộp 1 thẻ, mỗi mã vào nút khu vực riêng của set.
+       (2) Set khác: nếu thanh nút (hoặc thanh nút phụ) chỉ có China / World => bỏ 2 nút đó, gộp chung 1 danh sách
+           (thẻ có nhiều mã vẫn giữ nút China / World trên thẻ). */
+    const SPLIT = (CONFIG.SPLIT_REGION_SETS || []).map(n => norm(n).trim());
+    const CW = new Set(['china', 'world']);
+    let WL = [];
+    WEAPONS.forEach(w0 => {
+      const keep = [];
+      w0.sets.forEach(e => {
+        if (SPLIT.includes(norm(e.base).trim()) && w0.codes.length > 1 && e.regLabels){
+          e.regLabels.forEach((l, j) => { if (w0.codes[j]) WL.push(Object.assign({}, w0, {codes: [w0.codes[j]], sets: [Object.assign({}, e, {regLabels: null, region: e.region || l, sub: e.region ? l : ''})]})); });
+          return;
+        }
+        keep.push(e);
+      });
+      if (keep.length) WL.push(keep.length === w0.sets.length ? w0 : Object.assign({}, w0, {sets: keep}));
+    });
+    const topR = {}, subR = {};
+    const nk = x => norm(x || '').trim();
+    WL.forEach(w => w.sets.forEach(e => {
+      const b = nk(e.base);
+      if (e.region && !e.sub && isRegName(e.region)) (topR[b] = topR[b] || new Set()).add(nk(e.region));
+      if (e.sub && isRegName(e.sub)) (subR[b + '|' + nk(e.region)] = subR[b + '|' + nk(e.region)] || new Set()).add(nk(e.sub));
+    }));
+    const onlyCW = st => st && st.size && [...st].every(x => CW.has(x));
+    WL = WL.map(w => {
+      const lab = [];
+      const ss = w.sets.map(e => {
+        const b = nk(e.base);
+        if (SPLIT.includes(b)) return e;
+        if (e.region && !e.sub && CW.has(nk(e.region)) && onlyCW(topR[b])){ lab.push(e.region); return Object.assign({}, e, {region: ''}); }
+        if (e.sub && CW.has(nk(e.sub)) && onlyCW(subR[b + '|' + nk(e.region)])){ lab.push(e.sub); return Object.assign({}, e, {sub: ''}); }
+        return e;
+      });
+      if (!lab.length) return w;
+      // dòng nhiều mã, mỗi mã 1 mục China / World cùng set => 1 mục, nút China / World trên thẻ
+      if (w.codes.length > 1 && lab.length === ss.length && ss.length === w.codes.length && ss.every(e => nk(e.base) === nk(ss[0].base) && nk(e.region) === nk(ss[0].region) && nk(e.sub) === nk(ss[0].sub)))
+        return Object.assign({}, w, {sets: [Object.assign({}, ss[0], {cover: ss.some(e => e.cover), regLabels: lab})]});
+      return Object.assign({}, w, {sets: ss});
+    });
+    WL.forEach(w => w.sets.forEach(e => { const k = norm(e.base).trim(); if (!e.region) hasPlain.add(k); else if (!e.sub && isRegName(e.region)) hasReg.add(k); }));
     hasPlain.forEach(k => { if (hasReg.has(k)) autoSwap.add(k); });
     const isSwap = k => autoSwap.has(k) || (CONFIG.SET_SWAP || []).some(n => norm(n).trim() === k);
-    WEAPONS.forEach(w => w.sets.forEach(e0 => {
-      let e = e0;
+    WL.forEach(w0 => w0.sets.forEach((e0, k) => {
+      /* 1 dòng nhiều mã + ô WEAPON SETS có đúng số mục = số mã => mục thứ k chỉ lấy mã thứ k
+         (vd 9A91_PlumBlossom, 9A91_PlumBlossom_NM + "Plum Blossom (China), Plum Blossom (World)") */
+      /* "Gold (Normal) (China), Gold (Normal) (World)" + 2 mã: cùng set, cùng nút, chỉ khác KHU VỰC ở ngoặc cuối
+         => 1 thẻ trong nút Normal, trên thẻ có nút China / World (không tách thành nút phụ China / World của set) */
+      const ss = w0.sets, pairN = w0.codes.length > 1 && ss.length === w0.codes.length;
+      const regVar = pairN && ss.every(x => x.sub && isRegName(x.sub) && norm(x.base) === norm(ss[0].base) && norm(x.region) === norm(ss[0].region));
+      if (regVar && k > 0) return;
+      const w = e0.regLabels ? Object.assign({}, w0, {wsLab: e0.regLabels}) : regVar ? Object.assign({}, w0, {wsLab: ss.map(x => x.sub)}) : pairN ? Object.assign({}, w0, {codes: [w0.codes[k]]}) : w0;
+      let e = regVar ? Object.assign({}, e0, {sub: '', cover: ss.some(x => x.cover)}) : e0;
       const key = norm(e.base).trim();
       let st = byName.get(key);
       if (!st){ st = {name: wsTitle(e.base), base: e.base.trim(), extraRaw: e.base, badges: (Object.entries(CONFIG.SET_BADGES || {}).find(([n]) => norm(n).trim() === key || norm(wsTitle(n)).trim() === norm(wsTitle(e.base)).trim()) || [, []])[1].slice(), regs: [], common: [], covers: new Map()}; byName.set(key, st); }
