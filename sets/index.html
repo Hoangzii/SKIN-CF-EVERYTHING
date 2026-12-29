@@ -1081,6 +1081,7 @@ function parseWSn(cell, n, labels){
     if (!pre) return [];
     const e = parseWS(pre)[0];
     if (labs.length >= 2) while (labs.length < n) labs.push(labs[labs.length - 1]);   // ít nhãn hơn mã: nhãn cuối nhận các mã còn lại
+    if (e && labs.length >= 2 && labs.length > n && n >= 1) return [Object.assign(e, {cover: e.cover || !!bm[3], regLabels: labs})];   // nhiều nhãn hơn mã (vd 1 mã dùng cho cả West/Brazil và Russia) => mã cuối dùng cho các nhãn còn lại
     if (e && labs.length === n && n >= 2) return [Object.assign(e, {cover: e.cover || !!bm[3], regLabels: labs})];
   }
   cell = wsBrk(cell);
@@ -1511,8 +1512,8 @@ async function init(){
     WEAPONS.forEach(w0 => {
       const keep = [];
       w0.sets.forEach(e => {
-        if (SPLIT.includes(norm(e.base).trim()) && w0.codes.length > 1 && e.regLabels){
-          e.regLabels.forEach((l, j) => { if (w0.codes[j]) WL.push(Object.assign({}, w0, {codes: [w0.codes[j]], sets: [Object.assign({}, e, {regLabels: null, region: e.region || l, sub: e.region ? l : ''})]})); });
+        if (SPLIT.includes(norm(e.base).trim()) && w0.codes.length >= 1 && e.regLabels){
+          e.regLabels.forEach((l, j) => { const cj = w0.codes[Math.min(j, w0.codes.length - 1)]; if (cj) WL.push(Object.assign({}, w0, {codes: [cj], sets: [Object.assign({}, e, {regLabels: null, region: e.region || l, sub: e.region ? l : ''})]})); });
           return;
         }
         keep.push(e);
