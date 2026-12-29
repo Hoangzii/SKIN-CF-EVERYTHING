@@ -103,6 +103,13 @@ label.chk{display:flex;align-items:center;gap:6px;font-size:14px;cursor:pointer}
 #pop .preg td:first-child{width:1%;text-align:left!important;font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--sub);padding-right:18px!important}
 #pop .preg td.sep{display:none}
 #pop .preg td:last-child{font-weight:600}
+/* Popup: khung rộng cố định (tối đa 1000px), tên dài tự xuống dòng thay vì kéo ngang / thanh cuộn ngang */
+#pop .pbox{width:min(1000px,96vw);min-width:0;max-width:96vw;overflow-x:hidden}
+#pop .pbd{flex-wrap:nowrap;align-items:center}
+#pop .pleft{flex:0 0 380px;width:380px}
+#pop .preg{flex:1 1 auto;min-width:0}
+#pop .preg td:last-child{white-space:normal;overflow-wrap:anywhere}
+@media (max-width:760px){#pop .pbd{flex-wrap:wrap}#pop .pleft{flex:1 1 100%;width:auto}}
 #pop .pyl{width:0;min-width:100%;box-sizing:border-box;background:#000;color:#fbdf89;padding:12px 22px;font-size:14px;line-height:1.7;text-align:left;word-break:break-all}
 #pop .pyl .lb{color:#fff}
 .item{cursor:pointer}

@@ -134,6 +134,13 @@
   #dpop .dreg td:first-child{width:1%;text-align:left!important;font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);padding-right:18px!important}
   #dpop .dreg td.sep{display:none}
   #dpop .dreg td:last-child{font-weight:600}
+  /* Popup: khung rộng cố định (tối đa 1000px), tên dài tự xuống dòng thay vì kéo ngang / thanh cuộn ngang */
+  #dpop{width:min(1000px,96vw);min-width:0;max-width:96vw;overflow-x:hidden}
+  #dpop .dmain{flex-wrap:nowrap;align-items:center}
+  #dpop .dleft{flex:0 0 380px;width:380px}
+  #dpop .dreg{flex:1 1 auto;min-width:0}
+  #dpop .dreg td:last-child{white-space:normal;overflow-wrap:anywhere}
+  @media (max-width:760px){#dpop .dmain{flex-wrap:wrap}#dpop .dleft{flex:1 1 100%;width:auto}}
   #dpop .dcodes{width:0;min-width:100%;box-sizing:border-box;background:#000;color:#fbdf89;padding:12px 22px;font-size:14px;line-height:1.7;text-align:left;word-break:break-all}
   #dpop .dcodes .lb{color:#fff}
 
@@ -205,7 +212,7 @@ const CONFIG = {
   // Thêm (1) phía sau: "9th Anniversary (China) (1)" => vũ khí này là ẢNH ĐẠI DIỆN của set ở khu vực China. Không ghi khu vực => dùng cho mọi khu vực.
   SET_BADGES: { '18th Anniversary': ['18th'], 'Anniversary': ['VVIP'] },   // thẻ góc phải trên của set (trước đây ở cột BADGES tab WEAPON SETS): 'tên set': ['badge']
   SET_SWAP: ['National League'],   // set có 1 ngoặc là khu vực: "National League (China)" => nút NGOÀI = National League, nút TRONG popup = China. 2 ngoặc: "National League (National League 2023) (China)" => ngoài 2023, trong China. Không ngoặc => có ở mọi nút trong
-  SET_BUTTON_ORDER: { 'Camo': ['Desert','Woodland','Snow'], 'National League': ['League 2020','League 2022','National League','National League 15th','National League 2023'], 'Royal Guard': ['MK','Sentry','Honor Guard','Royal Guard'] },   // thứ tự nút riêng cho từng set: 'tên set': [nút 1, nút 2, ...]; ví dụ ô ghi "Camo (Snow)"
+  SET_BUTTON_ORDER: { 'Graffiti': ['Victory','MVP','Artist'], 'Camo': ['Desert','Woodland','Snow'], 'National League': ['League 2020','League 2022','National League','National League 15th','National League 2023'], 'Royal Guard': ['MK','Sentry','Honor Guard','Royal Guard'] },   // thứ tự nút riêng cho từng set: 'tên set': [nút 1, nút 2, ...]; ví dụ ô ghi "Camo (Snow)"
   /* Dòng nút phân loại dưới ô Search (giống tab "WS List" trên crossfirefps.fandom.com/wiki/Weapon_Sets).
      SET_GROUPS: danh sách tên set của từng nhóm (ghi tên set, không cần chữ "Weapon Sets"; & và "and" coi như nhau).
      Nhóm chưa có danh sách thì tạm xếp theo từ khóa SET_GUESS. Còn lại => Casual. */
@@ -226,6 +233,7 @@ const CONFIG = {
      Tên file = tên nút bỏ dấu cách/ký tự đặc biệt + "Sets", vd nút "Armoured Beast" => ArmouredBeastSets.png (.PNG / .jpg cũng được).
      Không có file => dùng ảnh vũ khí như bình thường. */
   SET_COVER_DIR: { 'VVIP Package': 'img/vvip_package/' },
+  MISC_MAX_WEAPONS: 2,   // set chưa xếp nhóm mà chỉ có <= 2 vũ khí => nút Misc; có thêm vũ khí => tự về Casual
   SET_CATEGORY_OF: { 'Dragon Boat Festival': 'Casual' },   // xếp tay riêng 1 set: 'tên set': 'tên nhóm' (ưu tiên cao nhất)
   WS_SUFFIX: ' Weapon Sets',                                 // tự thêm vào sau tên set (tên đã kết thúc bằng "Sets" thì giữ nguyên)
   WEAPON_TABS: ['RIFLE','SNIPER','SMG','MG','SHOTGUN','PISTOL','MELEE','THROW','C4'],   // cột A tên · B BUYWEAPON_INFO · C/D thư mục · I badge · J–V tên theo khu vực
@@ -635,7 +643,8 @@ function inheritIntegrated(rows, opt){
 const CODE_ALIAS = {
   stimrevolver_ragingbull_gun: 'heartstimulater',            // Stimulator Revolver nằm trong Heart Stimulator Sword
   stimrevolver_astronaut: 'heartstimulater_astronaut',
-  c4_seraphina: 'c4_renewal_seraphina'                       // C4-Cursed Coffin: BF005 dùng BigIconName C4_Renewal_Seraphina
+  c4_seraphina: 'c4_renewal_seraphina',                      // C4-Cursed Coffin: BF005 dùng BigIconName C4_Renewal_Seraphina
+  ak47_lenovo_nomark: 'ak47_g_lenovo'                         // AK47-Gold Lenovo (World): BF005 West/Brazil dùng BigIconName AK47_G_Lenovo
 };
 function multiCodeNames(rows, data, opt){
   const from = opt.from, to = opt.to, imgCol = opt.imgCol == null ? 1 : opt.imgCol, headers = opt.headers || [];
@@ -1151,6 +1160,10 @@ function catOf(s){
   const listed = new Set(Object.keys(CONFIG.SET_GROUPS || {}));
   const gs = Object.entries(CONFIG.SET_GUESS || {}).find(([c, re]) => !listed.has(c) && re.test(s.base || s.name));
   if (gs) return gs[0];
+  /* Set chỉ có <= MISC_MAX_WEAPONS vũ khí (đếm theo tên vũ khí, mọi nút gộp lại) => Misc; thêm vũ khí => tự về Casual */
+  const all = [...(s.common || []), ...(s.regs || []).flatMap(g => [...(g.ws || []), ...(g.subs || []).flatMap(u => u.ws || [])])];
+  const n = new Set(all.map(w => norm(w.name || '').trim())).size;
+  if (n && n <= (CONFIG.MISC_MAX_WEAPONS || 0)) return 'Misc';
   return 'Casual';   // không thuộc danh sách nào => Casual
 }
 function renderCats(){
@@ -1366,6 +1379,32 @@ function sysName(c, D){
   const has = k => Object.keys(D.regions || {}).some(r => (D.icon && D.icon[r] && D.icon[r][k]) || (D.code && D.code[r] && D.code[r][k]) || (D.bfname && D.bfname[r] && D.bfname[r][k]));
   return !has(z) && has(sm[1].toLowerCase()) ? sm[1] : c;
 }
+/* Nút khu vực trên thẻ (từ ô WEAPON SETS: [ (China), (World) ]...) => popup lọc dòng khu vực + tên theo đúng mã của nút (giống trang Weapon) */
+const REG_AB = {cn:'china',vn:'vietnam',br:'brazil',we:'west',ph:'philippines',ru:'russia',id:'indonesia',kr:'korea',jp:'japan',tw:'taiwan',th:'thailand'};
+const _ownR = l => String(l || '').toLowerCase().split(/\s*[\/,&+]\s*/).map(x => REG_AB[x.trim()] || x.trim()).filter(Boolean);
+const _KNOWN_R = ['china','vietnam','brazil','west','philippines','russia','indonesia','korea','south korea','japan','taiwan','thailand','europe','sea','español','world','global'];
+const isRegBtnS = l => { const a = _ownR(l); return a.length > 0 && a.every(x => _KNOWN_R.includes(x)); };
+function regsOfBtnS(label, all){
+  const P = CONFIG.POPUP_REGIONS.map(n => n.toLowerCase());
+  const isW = l => _ownR(l).some(x => x === 'world' || x === 'global') || !isRegBtnS(l);
+  let r;
+  if (isW(label)){ const taken = new Set(all.filter(l => !isW(l)).flatMap(_ownR)); r = P.filter(n => !taken.has(n)); }
+  else r = P.filter(n => _ownR(label).includes(n));
+  return r.length ? r : null;
+}
+function codeNameS(region, img){
+  const D = window.REGIONS_DATA; if (!D || !D.regions) return '';
+  const rk = Object.keys(D.regions).find(k => k.toLowerCase() === String(region).toLowerCase()); if (!rk) return '';
+  let c = String(img || '').split(/[\\/]/).pop().replace(/\.(png|jpe?g|webp)$/i, '').replace(/^.*?(?:BUYWEAPON_INFO_|BigItemIcon_)/i, '').toLowerCase();
+  c = CODE_ALIAS[c] || c;
+  const regs = D.regions[rk] || {}, ic = (D.icon && D.icon[rk]) || {}, cd = (D.code && D.code[rk]) || {};
+  for (const x of [c, c.replace(/_nm$/, '')]){
+    const ks = (ic[x] || []).filter(k => regs[k]).sort((a, b) => (+a) - (+b));
+    if (ks.length) return regs[ks[0]][0];
+    if (cd[x] && cd[x][0]) return cd[x][0];
+  }
+  return '';
+}
 function openDetail(i){
   const m = popMembers[i];
   if (!m) return;
@@ -1376,8 +1415,15 @@ function openDetail(i){
   const paint = () => {
     const v = m.vars[cur] || m.vars[0], info = varInfo(m, v);
     $('dtitle').innerHTML = html(info.name) + (info.badges && info.badges.length ? '<span class="dbdg">' + info.badges.map(b => { const [first, ...rest] = badgeList(b); return `<img class="bd" src="${attr(first)}" alt="${attr(b)}" title="${attr(b)}" data-alts="${attr(JSON.stringify(rest))}" onerror="__fb(this)">`; }).join('') + '</span>' : '');   // tên + thẻ BADGES
-    $('dreg').innerHTML = '<table>' + CONFIG.POPUP_REGIONS.map(n => {
+    const wl = v.w && v.w.wsLab && labels.length > 1 ? v.w.wsLab : null;   // nhãn của từng mã (theo thứ tự v.w.codes)
+    const wsReg = !!wl && labels.some(isRegBtnS);
+    const showN = wsReg ? regsOfBtnS(v.label, labels) : null;
+    const pc = !!wl && !showN;   // nút dạng (Type A...) hoặc Basic không còn khu vực => đủ 5 dòng, tên theo mã đang chọn
+    const myCodes = wl ? v.w.codes.filter((_, q) => wl[q] === v.label) : [v.code];
+    $('dreg').innerHTML = '<table>' + CONFIG.POPUP_REGIONS.filter(n => !showN || showN.includes(n.toLowerCase())).map(n => {
       const r = info.regions.find(x => norm(x.label).trim() === norm(n));
+      if (wl){ const nm = myCodes.map(c => codeNameS(n, c)).find(Boolean);
+        if (nm || pc) return `<tr><td>${html(n)}</td><td class="sep">|</td><td>${nm ? html(nm) : '–'}</td></tr>`; }
       const has = r && r.html;
       const au = has && AUTO_SHOW && r.auto;
       return `<tr${has && r.removed ? ' class="rm"' : ''}><td>${html(n)}</td><td class="sep">|</td><td${au ? ' style="color:#1a73e8" title="Tự điền từ ITEMCFT WORLD"' : ''}>${has ? r.html : '–'}</td></tr>`;
